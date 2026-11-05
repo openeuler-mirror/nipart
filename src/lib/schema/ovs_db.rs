@@ -10,6 +10,8 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::JsonDisplay;
 
+type OvsDbMap = HashMap<String, Option<String>>;
+
 /// OpenvSwitch database settings for the OVS `Interface`, `Port` and `Bridge`
 /// tables. Values set to `None` are removed from the OVS database, omitting a
 /// key preserves its current value.
@@ -95,13 +97,7 @@ fn get_str_map(
 
 fn deserialize_ovs_db<'de, D>(
     deserializer: D,
-) -> Result<
-    (
-        Option<HashMap<String, Option<String>>>,
-        Option<HashMap<String, Option<String>>>,
-    ),
-    D::Error,
->
+) -> Result<(Option<OvsDbMap>, Option<OvsDbMap>), D::Error>
 where
     D: Deserializer<'de>,
 {
@@ -116,18 +112,16 @@ where
     if !value.is_empty() {
         let remain_keys: Vec<String> = value.keys().cloned().collect();
         return Err(serde::de::Error::custom(format!(
-            "Unsupported section names '{}', only supports \
-             `external_ids` and `other_config`",
+            "Unsupported section names '{}', only supports `external_ids` and \
+             `other_config`",
             remain_keys.join(", ")
         )));
     }
     Ok((external_ids, other_config))
 }
 
-fn value_to_hash_map(
-    value: serde_json::Value,
-) -> HashMap<String, Option<String>> {
-    let mut ret: HashMap<String, Option<String>> = HashMap::new();
+fn value_to_hash_map(value: serde_json::Value) -> OvsDbMap {
+    let mut ret: OvsDbMap = HashMap::new();
     if let Some(value) = value.as_object() {
         for (k, v) in value.iter() {
             let v = match &v {

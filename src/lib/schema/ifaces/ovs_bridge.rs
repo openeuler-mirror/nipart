@@ -303,9 +303,7 @@ pub struct OvsBridgeBondPortConfig {
     pub name: String,
 }
 
-#[derive(
-    Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonDisplay,
-)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonDisplay)]
 #[serde(rename_all = "kebab-case")]
 #[non_exhaustive]
 #[derive(Default)]
