@@ -4,7 +4,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     CUR_SCHEMA_VERSION, DnsResolver, ErrorKind, Interfaces,
-    JsonDisplayHideSecrets, NipartError, NipartWaitOnline, RouteRules, Routes,
+    JsonDisplayHideSecrets, NipartError, NipartWaitOnline, OvsDbGlobalConfig,
+    RouteRules, Routes,
 };
 
 #[derive(
@@ -48,6 +49,13 @@ pub struct NetworkState {
     /// Network interfaces
     #[serde(default, rename = "interfaces")]
     pub ifaces: Interfaces,
+    /// OpenvSwitch global database configuration.
+    #[serde(
+        default,
+        rename = "ovs-db",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub ovsdb: Option<OvsDbGlobalConfig>,
 }
 
 impl Default for NetworkState {
@@ -60,6 +68,7 @@ impl Default for NetworkState {
             routes: Default::default(),
             route_rules: Default::default(),
             dns_resolver: Default::default(),
+            ovsdb: None,
         }
     }
 }
@@ -105,7 +114,8 @@ impl NetworkState {
             && self.routes.is_empty()
             && self.route_rules.is_empty()
             && self.wait_online.is_none()
-            && self.dns_resolver.is_empty())
+            && self.dns_resolver.is_empty()
+            && self.ovsdb.as_ref().is_none_or(|o| o.is_none()))
     }
 
     pub fn new() -> Self {

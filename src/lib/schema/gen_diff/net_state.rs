@@ -16,6 +16,7 @@ impl MergedNetworkState {
             } else {
                 Some(self.wait_online.clone())
             },
+            ovsdb: self.ovsdb.clone(),
         })
     }
 }
@@ -38,6 +39,7 @@ impl NetworkState {
                 .wait_online
                 .clone()
                 .or_else(|| old.wait_online.clone()),
+            ovsdb: self.ovsdb.clone(),
         })
     }
 }
