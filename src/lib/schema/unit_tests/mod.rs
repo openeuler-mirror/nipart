@@ -13,6 +13,7 @@ mod ipvlan;
 mod loopback;
 mod macsec;
 mod net_state;
+mod ovs;
 mod route;
 mod route_rule;
 mod serializer;
