@@ -14,11 +14,11 @@ use serde::{Deserialize, Deserializer, Serialize};
 use super::value::get_json_value_difference;
 use crate::{
     BaseInterface, BondInterface, DummyInterface, ErrorKind, EthernetInterface,
-    InterfaceIdentifier, InterfaceState, InterfaceType, JsonDisplayHideSecrets,
-    LinuxBridgeInterface, LoopbackInterface, MacSecInterface, NipartError,
-    NipartInterface, OvsBridgeInterface, OvsInterface, UnknownInterface,
-    VlanInterface, VrfInterface, VxlanInterface, WifiCfgInterface,
-    WifiPhyInterface, WireguardInterface,
+    InterfaceIdentifier, InterfaceState, InterfaceType, IpVlanInterface,
+    JsonDisplayHideSecrets, LinuxBridgeInterface, LoopbackInterface,
+    MacSecInterface, NipartError, NipartInterface, OvsBridgeInterface,
+    OvsInterface, UnknownInterface, VlanInterface, VrfInterface,
+    VxlanInterface, WifiCfgInterface, WifiPhyInterface, WireguardInterface,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, JsonDisplayHideSecrets)]
@@ -42,6 +42,8 @@ pub enum Interface {
     Dummy(Box<DummyInterface>),
     /// VLAN Interface
     Vlan(Box<VlanInterface>),
+    /// IPVLAN Interface
+    IpVlan(Box<IpVlanInterface>),
     /// VRF Interface
     Vrf(Box<VrfInterface>),
     /// VxLAN Interface
@@ -150,6 +152,11 @@ impl<'de> Deserialize<'de> for Interface {
                 let inner = VlanInterface::deserialize(v)
                     .map_err(serde::de::Error::custom)?;
                 Ok(Interface::Vlan(Box::new(inner)))
+            }
+            Some(InterfaceType::IpVlan) => {
+                let inner = IpVlanInterface::deserialize(v)
+                    .map_err(serde::de::Error::custom)?;
+                Ok(Interface::IpVlan(Box::new(inner)))
             }
             Some(InterfaceType::Vrf) => {
                 let inner = VrfInterface::deserialize(v)
@@ -375,6 +382,7 @@ macro_rules! gen_iface_trait_impl {
                     Self::WifiCfg,
                     Self::Dummy,
                     Self::Vlan,
+                    Self::IpVlan,
                     Self::Vrf,
                     Self::Vxlan,
                     Self::Bond,
@@ -403,6 +411,7 @@ macro_rules! gen_iface_trait_impl_mut {
                     Self::WifiCfg,
                     Self::Dummy,
                     Self::Vlan,
+                    Self::IpVlan,
                     Self::Vrf,
                     Self::Vxlan,
                     Self::Bond,
@@ -453,6 +462,7 @@ impl NipartInterface for Interface {
             Interface::WifiCfg,
             Interface::Dummy,
             Interface::Vlan,
+            Interface::IpVlan,
             Interface::Vrf,
             Interface::Vxlan,
             Interface::Bond,
@@ -475,6 +485,7 @@ impl NipartInterface for Interface {
             Interface::WifiCfg,
             Interface::Dummy,
             Interface::Vlan,
+            Interface::IpVlan,
             Interface::Vrf,
             Interface::Vxlan,
             Interface::Bond,
@@ -498,6 +509,7 @@ impl NipartInterface for Interface {
             Interface::WifiCfg,
             Interface::Dummy,
             Interface::Vlan,
+            Interface::IpVlan,
             Interface::Vrf,
             Interface::Vxlan,
             Interface::Bond,
@@ -521,6 +533,7 @@ impl NipartInterface for Interface {
             Interface::WifiCfg,
             Interface::Dummy,
             Interface::Vlan,
+            Interface::IpVlan,
             Interface::Vrf,
             Interface::Vxlan,
             Interface::Bond,
@@ -548,6 +561,7 @@ impl NipartInterface for Interface {
             Interface::WifiCfg,
             Interface::Dummy,
             Interface::Vlan,
+            Interface::IpVlan,
             Interface::Vrf,
             Interface::Vxlan,
             Interface::Bond,
@@ -570,6 +584,7 @@ impl NipartInterface for Interface {
             Interface::WifiCfg,
             Interface::Dummy,
             Interface::Vlan,
+            Interface::IpVlan,
             Interface::Vrf,
             Interface::Vxlan,
             Interface::Bond,
@@ -616,7 +631,7 @@ impl From<BaseInterface> for Interface {
             InterfaceType::MacSec => Interface::MacSec(Default::default()),
             InterfaceType::Ipsec => todo!(),
             InterfaceType::Xfrm => todo!(),
-            InterfaceType::IpVlan => todo!(),
+            InterfaceType::IpVlan => Interface::IpVlan(Default::default()),
             InterfaceType::WifiPhy => Interface::WifiPhy(Default::default()),
             InterfaceType::WifiCfg => Interface::WifiCfg(Default::default()),
             InterfaceType::Wireguard => {

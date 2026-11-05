@@ -7,6 +7,7 @@ mod bridge_vlan;
 mod dummy;
 mod ethernet;
 mod inter_ifaces;
+mod ipvlan;
 mod linux_bridge;
 mod loopback;
 mod macsec;
@@ -33,6 +34,7 @@ pub use self::{
     dummy::DummyInterface,
     ethernet::{EthernetConfig, EthernetDuplex, EthernetInterface, VethConfig},
     inter_ifaces::Interfaces,
+    ipvlan::{IpVlanConfig, IpVlanInterface, IpVlanMode},
     linux_bridge::{
         LinuxBridgeConfig, LinuxBridgeInterface,
         LinuxBridgeMulticastRouterType, LinuxBridgeOptions,

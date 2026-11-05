@@ -30,6 +30,7 @@ impl NipartNoDaemon {
             InterfaceType::Loopback,
             InterfaceType::Veth,
             InterfaceType::Vlan,
+            InterfaceType::IpVlan,
             InterfaceType::Vrf,
             InterfaceType::Vxlan,
             InterfaceType::WifiPhy,

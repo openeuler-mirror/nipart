@@ -12,8 +12,8 @@ use rtnetlink::{
 };
 
 use super::{
-    bond, bridge, get_iface_index, get_iface_index_opt, macsec, vlan, vrf,
-    vxlan, wireguard::apply_wireguard_config,
+    bond, bridge, get_iface_index, get_iface_index_opt, ipvlan, macsec, vlan,
+    vrf, vxlan, wireguard::apply_wireguard_config,
 };
 use crate::{
     BaseInterface, BondInterface, ErrorKind, Interface, InterfaceState,
@@ -218,6 +218,16 @@ async fn prepare_link_messages(
             });
             let builder =
                 vlan::vlan_link_builder(handle, vlan_iface, cur_vlan).await?;
+            apply_base_link_changes(handle, builder, des_iface, cur_iface).await
+        }
+        Interface::IpVlan(ipvlan_iface) => {
+            let cur_ipvlan = cur_iface.and_then(|i| match i {
+                Interface::IpVlan(cur) => Some(cur.as_ref()),
+                _ => None,
+            });
+            let builder =
+                ipvlan::ipvlan_link_builder(handle, ipvlan_iface, cur_ipvlan)
+                    .await?;
             apply_base_link_changes(handle, builder, des_iface, cur_iface).await
         }
         Interface::Vrf(vrf_iface) => {

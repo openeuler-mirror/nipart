@@ -9,6 +9,7 @@ mod iface;
 mod iface_type;
 mod inter_ifaces;
 mod ip;
+mod ipvlan;
 mod loopback;
 mod macsec;
 mod net_state;

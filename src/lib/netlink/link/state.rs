@@ -11,10 +11,11 @@ use super::{
 };
 use crate::{
     BondPortConfig, BridgeVlanConfig, DummyInterface, EthernetConfig,
-    EthernetInterface, Interface, InterfaceType, LinuxBridgeInterface,
-    LinuxBridgePortConfig, LoopbackInterface, MacSecInterface, OvsInterface,
-    UnknownInterface, VethConfig, VlanInterface, VrfInterface, VxlanInterface,
-    WifiConfig, WifiPhyInterface, WireguardConfig, WireguardInterface,
+    EthernetInterface, Interface, InterfaceType, IpVlanInterface,
+    LinuxBridgeInterface, LinuxBridgePortConfig, LoopbackInterface,
+    MacSecInterface, OvsInterface, UnknownInterface, VethConfig, VlanInterface,
+    VrfInterface, VxlanInterface, WifiConfig, WifiPhyInterface,
+    WireguardConfig, WireguardInterface,
 };
 
 #[derive(Debug, Default)]
@@ -127,6 +128,13 @@ impl LinkState {
                     index_map,
                     iface.vlan_base_index,
                     vlan.base_iface.as_deref(),
+                ));
+            }
+            if let Some(ipvlan) = iface.ipvlan.as_mut() {
+                ipvlan.base_iface = Some(resolve_base_index(
+                    index_map,
+                    iface.ipvlan_base_index,
+                    ipvlan.base_iface.as_deref(),
                 ));
             }
             if let Some(vxlan) = iface.vxlan.as_mut() {
@@ -310,6 +318,7 @@ impl LinkIface {
             mut base,
             veth,
             vlan,
+            ipvlan,
             vrf,
             vxlan,
             bond,
@@ -340,6 +349,9 @@ impl LinkIface {
             }
             InterfaceType::Vlan => {
                 Interface::Vlan(Box::new(VlanInterface { base, vlan }))
+            }
+            InterfaceType::IpVlan => {
+                Interface::IpVlan(Box::new(IpVlanInterface { base, ipvlan }))
             }
             InterfaceType::Vrf => {
                 Interface::Vrf(Box::new(VrfInterface { base, vrf }))
