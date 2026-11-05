@@ -15,6 +15,7 @@ mod link_event;
 mod link_state;
 mod merged;
 mod net_state;
+mod ovs_db;
 mod revert;
 mod route;
 mod route_rule;
@@ -71,6 +72,7 @@ pub use self::{
         MergedNetworkState, MergedRouteRules, MergedRoutes,
     },
     net_state::NetworkState,
+    ovs_db::{OvsDbGlobalConfig, OvsDbIfaceConfig},
     route::{RouteEntry, RouteState, RouteType, Routes},
     route_rule::{
         AddressFamily, RouteRuleAction, RouteRuleEntry, RouteRuleState,
