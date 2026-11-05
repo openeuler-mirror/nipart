@@ -42,8 +42,12 @@ pub use self::{
     },
     loopback::LoopbackInterface,
     macsec::{MacSecConfig, MacSecInterface, MacSecOffload, MacSecValidate},
-    ovs_bridge::{OvsBridgeConfig, OvsBridgeInterface, OvsBridgePortConfig},
-    ovs_iface::OvsInterface,
+    ovs_bridge::{
+        OvsBridgeBondConfig, OvsBridgeBondMode, OvsBridgeBondPortConfig,
+        OvsBridgeConfig, OvsBridgeInterface, OvsBridgeOptions,
+        OvsBridgePortConfig, OvsBridgeStpOptions,
+    },
+    ovs_iface::{OvsDpdkConfig, OvsInterface, OvsPatchConfig},
     unknown::UnknownInterface,
     vlan::{
         VlanConfig, VlanInterface, VlanProtocol, VlanQosMapping,
