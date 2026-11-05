@@ -46,6 +46,7 @@ impl OvsInterface {
         Self::new(base)
     }
 
+    #[allow(dead_code)]
     pub(crate) fn is_ovs_patch_port(&self) -> bool {
         self.patch.is_some()
     }

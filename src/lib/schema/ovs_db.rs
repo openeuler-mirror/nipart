@@ -38,10 +38,12 @@ impl<'de> Deserialize<'de> for OvsDbIfaceConfig {
 }
 
 impl OvsDbIfaceConfig {
+    #[allow(dead_code)]
     pub(crate) fn get_external_ids(&self) -> HashMap<&str, &str> {
         get_str_map(self.external_ids.as_ref())
     }
 
+    #[allow(dead_code)]
     pub(crate) fn get_other_config(&self) -> HashMap<&str, &str> {
         get_str_map(self.other_config.as_ref())
     }
@@ -76,6 +78,7 @@ impl OvsDbGlobalConfig {
     }
 }
 
+#[allow(dead_code)]
 fn get_str_map(
     data: Option<&HashMap<String, Option<String>>>,
 ) -> HashMap<&str, &str> {
