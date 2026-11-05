@@ -2,17 +2,19 @@
 
 * [OpenvSwitch Bridge](#openvswitch-bridge)
     * [`bridge`](#bridge)
-        * [`ports`: Bridge ports](#ports-bridge-ports)
-            * [`name`: Port name](#name-port-name)
-    * [Port interfaces](#port-interfaces)
-    * [OVS internal interface](#ovs-internal-interface)
+        * [`options`](#options)
+        * [`port`](#port)
+    * [`ovs-db`](#ovs-db)
+    * [OVS interfaces](#ovs-interfaces)
+        * [`patch`](#patch)
+        * [`dpdk`](#dpdk)
     * [Limitations](#limitations)
 
 <!-- vim-markdown-toc -->
 
 # OpenvSwitch Bridge
 
-Example YAML of OVS bridge configuration:
+nipart follows the nmstate OVS YAML schema. Example:
 
 ```yaml
 version: 1
@@ -21,57 +23,96 @@ interfaces:
   type: ovs-bridge
   state: up
   bridge:
-    ports:
+    options:
+      stp: true
+      rstp: false
+      mcast-snooping-enable: false
+      fail-mode: secure
+    port:
     - name: eth1
-    - name: eth2
-- name: br0
+      vlan:
+        mode: access
+        tag: 2
+    - name: ovs0
+      ovs-db:
+        other_config:
+          stp-path-cost: "2"
+    - name: bond1
+      link-aggregation:
+        mode: balance-slb
+        port:
+        - name: eth2
+        - name: eth3
+- name: ovs0
   type: ovs-interface
   state: up
-  controller: br0
-  ipv4:
-    enabled: false
-  ipv6:
-    enabled: false
-- name: eth1
-  type: ovs-interface
-  state: up
-  controller: br0
-- name: eth2
-  type: ovs-interface
-  state: up
-  controller: br0
+ovs-db:
+  other_config:
+    dpdk-init: "true"
 ```
 
-OVS bridge consists of three parts: the `ovs-bridge` interface itself, one
-`ovs-interface` for the bridge internal interface, and `ovs-interface` entries
-for each port.
+OVS bridge consists of the `ovs-bridge` interface itself plus an
+`ovs-interface` for the bridge internal interface and for each port.
 
 ## `bridge`
 
-The OVS bridge configuration.
+### `options`
 
-### `ports`: Bridge ports
+* `stp`: STP enabled state, accepts a boolean or `{enabled: true}`.
+* `rstp`: RSTP enabled state.
+* `mcast-snooping-enable`: Multicast snooping enabled state.
+* `fail-mode`: OVS bridge fail mode.
+* `datapath`: Set to `netdev` for DPDK.
 
-List of port names attached to the bridge. Each port entry contains:
+`allow-extra-ports` and `allow-extra-patch-ports` control verification of
+unmanaged extra ports.
 
-#### `name`: Port name
+### `port`
 
-The interface name of the port attached to this OVS bridge. The corresponding
-interface should be defined with `type: ovs-interface` and
-`controller: <bridge-name>`.
+Each port entry supports:
 
-## Port interfaces
+* `name`: Port name.
+* `vlan`: OVS port VLAN configuration (`mode`, `tag`, `trunk-tags`,
+  `enable-native`).
+* `ovs-db`: OVS `Port` table settings.
+* `link-aggregation`: OVS bond with `mode` (`active-backup`, `balance-slb`,
+  `balance-tcp`, `lacp`), `port` list, `bond-updelay`, `bond-downdelay` and
+  `ovs-db`.
 
-Ports are defined as separate interfaces with `type: ovs-interface` and
-`controller` set to the OVS bridge name. They inherit all base interface
-properties including IP configuration.
+## `ovs-db`
 
-## OVS internal interface
+Interface, port, bridge and global OVS database settings share the same
+`external_ids` and `other_config` maps. Omitting a key preserves its current
+value, while setting a key to `null` removes it.
 
-The bridge itself typically has one `ovs-interface` with the same name as the
-bridge, serving as the bridge's internal interface with IP configuration.
+## OVS interfaces
+
+### `patch`
+
+```yaml
+- name: patch0
+  type: ovs-interface
+  state: up
+  patch:
+    peer: patch1
+```
+
+### `dpdk`
+
+```yaml
+- name: ovs0
+  type: ovs-interface
+  state: up
+  dpdk:
+    devargs: "0000:00:00.1"
+    rx-queue: 10
+    n-rxq-desc: 512
+    n-txq-desc: 512
+    lsc-interrupt: false
+```
 
 ## Limitations
 
-* OVS Bond is not supported yet.
-* OVS `patch` and `dpdk` interface types are not supported yet.
+* Applying OVS configuration is not implemented yet; nipart currently
+  queries OVS bridges, ports, bonds, VLANs, patch/DPDK interfaces and OVSDB
+  settings.
