@@ -77,11 +77,18 @@ def test_ovs_bridge_query(ovs_bridge):
     ), f"ovs-bridge entry mismatch: {br_entry}"
     # Ports list should include br0 itself as an internal port
     assert (
-        br_entry.get("bridge", {}).get("ports") is not None
+        br_entry.get("bridge", {}).get("port") is not None
     ), f"ovs-bridge {TEST_OVS_BR} missing ports in bridge config"
     assert any(
-        p.get("name") == TEST_OVS_BR for p in br_entry["bridge"]["ports"]
+        p.get("name") == TEST_OVS_BR for p in br_entry["bridge"]["port"]
     ), f"ovs-bridge {TEST_OVS_BR} ports list missing {TEST_OVS_BR}"
+    options = br_entry["bridge"].get("options", {})
+    assert (
+        options.get("stp", {}).get("enabled") is False
+    ), f"ovs-bridge {TEST_OVS_BR} has unexpected STP options: {options}"
+    assert (
+        "fail-mode" in options
+    ), f"ovs-bridge {TEST_OVS_BR} missing fail-mode in options: {options}"
 
     # Verify ovs-interface entry
     assert (
@@ -97,6 +104,43 @@ def test_ovs_bridge_query(ovs_bridge):
         },
         iface_entry,
     ), f"ovs-interface entry mismatch: {iface_entry}"
+
+
+def test_ovs_bridge_options_query(ovs_bridge):
+    exec_cmd(
+        [
+            "ovs-vsctl",
+            "set",
+            "Bridge",
+            TEST_OVS_BR,
+            "stp_enable=true",
+            "rstp_enable=false",
+            "mcast_snooping_enable=false",
+            "fail_mode=secure",
+        ],
+        check=False,
+    )
+    options = {}
+    for _ in range(RETRY_TIMEOUT):
+        br_ifaces = [
+            i
+            for i in _get_ifaces_by_name(TEST_OVS_BR)
+            if i.get("type") == "ovs-bridge"
+        ]
+        if br_ifaces:
+            options = br_ifaces[0].get("bridge", {}).get("options", {})
+        if (
+            options.get("stp", {}).get("enabled") is True
+            and options.get("fail-mode") == "secure"
+        ):
+            break
+        time.sleep(1)
+    assert (
+        options.get("stp", {}).get("enabled") is True
+    ), f"ovs-bridge {TEST_OVS_BR} STP option not applied: {options}"
+    assert options.get("rstp") is False
+    assert options.get("mcast-snooping-enable") is False
+    assert options.get("fail-mode") == "secure"
 
 
 def test_ovs_bridge_create_and_remove():
