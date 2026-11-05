@@ -111,8 +111,11 @@ value, while setting a key to `null` removes it.
     lsc-interrupt: false
 ```
 
-## Limitations
+## Applying configuration
 
-* Applying OVS configuration is not implemented yet; nipart currently
-  queries OVS bridges, ports, bonds, VLANs, patch/DPDK interfaces and OVSDB
-  settings.
+OVS bridge, port, bond, VLAN, patch/DPDK interface and OVSDB settings are
+applied through `ovs-vsctl`, which must be available in `PATH`. Ports are
+reconciled to the desired list when `bridge.port` is defined; omitting
+`bridge.port` leaves the current ports untouched. Kernel settings of system
+ports (for example an ethernet or Linux bond used as an OVS port) are applied
+by the plugin owning that interface type.

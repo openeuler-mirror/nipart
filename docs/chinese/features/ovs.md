@@ -109,7 +109,9 @@ OVS 网桥由 `ovs-bridge` 接口本身、网桥内部接口的 `ovs-interface`�
     lsc-interrupt: false
 ```
 
-## 限制
+## 应用配置
 
-* 尚未实现 OVS 配置的应用；nipart 当前可查询 OVS 网桥、端口、bond、
-  VLAN、patch/DPDK 接口以及 OVSDB 设置。
+OVS 网桥、端口、bond、VLAN、patch/DPDK 接口及 OVSDB 设置通过
+`ovs-vsctl` 应用，该命令必须在 `PATH` 中可用。定义 `bridge.port` 时端口会
+与期望列表对齐；省略 `bridge.port` 则保持当前端口不变。系统端口（例如作为
+OVS 端口的 ethernet 或 Linux bond）的内核设置由拥有该接口类型的插件应用。
