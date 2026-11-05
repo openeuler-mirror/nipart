@@ -8,7 +8,9 @@ use nipart::{
     NipartQueryOption,
 };
 
-use super::{db::OvsDbConnection, query::query_ovs_state};
+use super::{
+    apply::apply_ovs_state, db::OvsDbConnection, query::query_ovs_state,
+};
 
 #[derive(Debug)]
 pub(crate) struct NipartPluginOvs;
@@ -49,12 +51,14 @@ impl NipartPlugin for NipartPluginOvs {
     ) -> Result<(), NipartError> {
         conn.log_trace("OVS plugin apply_network_state".to_string())
             .await;
-        if !desired_state.ifaces.iter().any(|i| {
-            matches!(
-                i.iface_type(),
-                InterfaceType::OvsBridge | InterfaceType::OvsInterface
-            )
-        }) {
+        if desired_state.ovsdb.is_none()
+            && !desired_state.ifaces.iter().any(|i| {
+                matches!(
+                    i.iface_type(),
+                    InterfaceType::OvsBridge | InterfaceType::OvsInterface
+                ) || i.base_iface().ovsdb.is_some()
+            })
+        {
             return Ok(());
         }
         if OvsDbConnection::new().await.is_err() {
@@ -63,7 +67,6 @@ impl NipartPlugin for NipartPluginOvs {
                 "OVS daemon is not running".to_string(),
             ));
         }
-        // TODO(Gris Ge): Implement OVS apply
-        Ok(())
+        apply_ovs_state(&desired_state).await
     }
 }
