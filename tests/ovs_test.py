@@ -16,6 +16,8 @@ OVS_PLUGIN_BIN = f"{project_dir}/target/debug/nipart-plugin-ovs"
 OVS_DB_SOCK = "/run/openvswitch/db.sock"
 
 TEST_OVS_BR = "br0"
+TEST_APPLY_BR = "br1"
+TEST_APPLY_PORT = "ovs1"
 RETRY_TIMEOUT = 30
 
 
@@ -141,6 +143,90 @@ def test_ovs_bridge_options_query(ovs_bridge):
     assert options.get("rstp") is False
     assert options.get("mcast-snooping-enable") is False
     assert options.get("fail-mode") == "secure"
+
+
+def test_ovs_bridge_apply_and_remove():
+    desired_state = load_yaml(f"""---
+        interfaces:
+          - name: {TEST_APPLY_BR}
+            type: ovs-bridge
+            state: up
+            bridge:
+              options:
+                stp: true
+                fail-mode: secure
+              port:
+                - name: {TEST_APPLY_BR}
+                - name: {TEST_APPLY_PORT}
+                  vlan:
+                    mode: access
+                    tag: 10
+          - name: {TEST_APPLY_PORT}
+            type: ovs-interface
+            state: up
+        """)
+    absent_state = load_yaml(f"""---
+        interfaces:
+          - name: {TEST_APPLY_BR}
+            type: ovs-bridge
+            state: absent
+          - name: {TEST_APPLY_PORT}
+            type: ovs-interface
+            state: absent
+        """)
+    try:
+        nipart.apply(desired_state)
+        assert _wait_for_ovs_bridge(
+            TEST_APPLY_BR, RETRY_TIMEOUT
+        ), f"Timed out waiting for {TEST_APPLY_BR} to be applied"
+        br_ifaces = [
+            i
+            for i in _get_ifaces_by_name(TEST_APPLY_BR)
+            if i.get("type") == "ovs-bridge"
+        ]
+        assert br_ifaces
+        bridge = br_ifaces[0]["bridge"]
+        options = bridge["options"]
+        assert options.get("stp", {}).get("enabled") is True
+        assert options.get("fail-mode") == "secure"
+        ports = {p["name"]: p for p in bridge["port"]}
+        assert TEST_APPLY_PORT in ports
+        vlan = ports[TEST_APPLY_PORT]["vlan"]
+        assert vlan.get("mode") == "access"
+        assert vlan.get("tag") == 10
+    finally:
+        nipart.apply(absent_state)
+    assert _wait_for_ovs_bridge_gone(
+        TEST_APPLY_BR, RETRY_TIMEOUT
+    ), f"Timed out waiting for {TEST_APPLY_BR} to be removed"
+
+
+def test_ovs_global_ovsdb_apply():
+    test_key = "nipart-test-key"
+    state = NipartClient().query_network_state(NipartQueryOption.running())
+    assert test_key not in state.get("ovs-db", {}).get(
+        "other_config", {}
+    ), f"Unexpected pre-existing OVSDB key {test_key}"
+    try:
+        nipart.apply(load_yaml(f"""---
+                ovs-db:
+                  other_config:
+                    {test_key}: "1"
+                """))
+        state = NipartClient().query_network_state(NipartQueryOption.running())
+        assert (
+            state["ovs-db"]["other_config"][test_key] == "1"
+        ), f"OVSDB key {test_key} not applied: {state.get('ovs-db')}"
+    finally:
+        nipart.apply(load_yaml(f"""---
+                ovs-db:
+                  other_config:
+                    {test_key}: null
+                """))
+    state = NipartClient().query_network_state(NipartQueryOption.running())
+    assert test_key not in state.get("ovs-db", {}).get(
+        "other_config", {}
+    ), f"OVSDB key {test_key} not removed"
 
 
 def test_ovs_bridge_create_and_remove():
