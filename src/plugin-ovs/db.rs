@@ -7,7 +7,7 @@
 
 use std::collections::HashMap;
 
-use nipart::{ErrorKind, NipartError};
+use nipart::{ErrorKind, NipartError, OvsDbGlobalConfig};
 use serde_json::Value;
 
 use super::{
@@ -185,6 +185,56 @@ impl OvsDbConnection {
         )
         .await
     }
+
+    pub(crate) async fn get_global_conf(
+        &mut self,
+    ) -> Result<OvsDbGlobalConfig, NipartError> {
+        let reply = self
+            .transact(&OvsDbMethodTransact {
+                db_name: OVS_DB_NAME.to_string(),
+                operations: vec![OvsDbOperation::Select(OvsDbSelect {
+                    table: OVS_DB_NAME.to_string(),
+                    conditions: vec![],
+                    columns: Some(vec!["external_ids", "other_config"]),
+                })],
+            })
+            .await?;
+
+        if let Some(global_conf) = reply
+            .as_array()
+            .and_then(|reply| reply.first())
+            .and_then(|v| v.as_object())
+            .and_then(|v| v.get("rows"))
+            .and_then(|v| v.as_array())
+            .and_then(|v| v.first())
+            .and_then(|v| v.as_object())
+        {
+            let mut ret = OvsDbGlobalConfig::default();
+            if let Some(Value::Array(ids)) = global_conf.get("external_ids") {
+                ret.external_ids = Some(convert_str_map(parse_str_map(ids)));
+            }
+            if let Some(Value::Array(cfgs)) = global_conf.get("other_config") {
+                ret.other_config = Some(convert_str_map(parse_str_map(cfgs)));
+            }
+            Ok(ret)
+        } else {
+            let e = NipartError::new(
+                ErrorKind::PluginFailure,
+                format!(
+                    "Invalid reply from OVSDB for querying {OVS_DB_NAME} \
+                     table: {reply:?}"
+                ),
+            );
+            log::error!("{e}");
+            Err(e)
+        }
+    }
+}
+
+fn convert_str_map(
+    data: HashMap<String, String>,
+) -> HashMap<String, Option<String>> {
+    data.into_iter().map(|(k, v)| (k, Some(v))).collect()
 }
 
 #[derive(Debug, Default)]
