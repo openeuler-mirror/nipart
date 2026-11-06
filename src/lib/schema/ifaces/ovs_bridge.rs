@@ -78,7 +78,8 @@ impl OvsBridgeInterface {
         if let Some(br_conf) = self.bridge.as_mut()
             && let Some(port_confs) = br_conf.ports.as_mut()
         {
-            port_confs.sort_unstable_by_key(|p| p.name.clone());
+            port_confs
+                .sort_unstable_by_key(|p| (p.bond.is_some(), p.name.clone()));
             for port_conf in port_confs {
                 if let Some(bond_conf) = port_conf.bond.as_mut() {
                     bond_conf.sort_ports();
