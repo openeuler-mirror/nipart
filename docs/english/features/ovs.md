@@ -8,7 +8,7 @@
     * [OVS interfaces](#ovs-interfaces)
         * [`patch`](#patch)
         * [`dpdk`](#dpdk)
-    * [Limitations](#limitations)
+* [Applying configuration](#applying-configuration)
 
 <!-- vim-markdown-toc -->
 
@@ -53,6 +53,10 @@ ovs-db:
 
 OVS bridge consists of the `ovs-bridge` interface itself plus an
 `ovs-interface` for the bridge internal interface and for each port.
+
+With the netdev datapath, OVS internal interfaces are exposed to the kernel
+as TAP (`tun`) devices. nipart still reports them as `ovs-interface` so the
+kernel device type does not leak into the state.
 
 ## `bridge`
 
