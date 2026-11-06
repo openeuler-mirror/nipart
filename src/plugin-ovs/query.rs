@@ -123,27 +123,22 @@ fn fill_ovs_iface(
             }
         }
         "internal" => {
-            if let Some(cur_iface) =
+            // OVS internal interfaces must be reported as `ovs-interface`.
+            // With the netdev datapath the kernel represents them as a TAP
+            // (`tun`) device, so the kernel type must not leak through.
+            let mut ovs_iface = if let Some(cur_iface) =
                 cur_net_state.ifaces.kernel_ifaces.get(&ovsdb_iface.name)
             {
-                let mut iface = cur_iface.clone_name_type_only();
-                iface.base_iface_mut().controller = Some(ctrl.to_string());
-                iface.base_iface_mut().controller_type =
-                    Some(InterfaceType::OvsBridge);
-                if let Some(ovsdb) = parse_ovs_iface_db_conf(ovsdb_iface) {
-                    iface.base_iface_mut().ovsdb = Some(ovsdb);
-                }
-                ifaces.push(iface);
+                let mut base = cur_iface.base_iface().clone();
+                base.iface_type = InterfaceType::OvsInterface;
+                base.controller = Some(ctrl.to_string());
+                base.controller_type = Some(InterfaceType::OvsBridge);
+                OvsInterface::new(base)
             } else {
-                log::debug!(
-                    "OVSDB has internal interface {}, creating OvsInterface \
-                     entry",
-                    ovsdb_iface.name
-                );
-                ifaces.push(Interface::OvsInterface(Box::new(
-                    ovs_iface_with_ctrl(ovsdb_iface, ctrl),
-                )));
-            }
+                ovs_iface_with_ctrl(ovsdb_iface, ctrl)
+            };
+            ovs_iface.base.ovsdb = parse_ovs_iface_db_conf(ovsdb_iface);
+            ifaces.push(Interface::OvsInterface(Box::new(ovs_iface)));
         }
         "patch" => {
             let mut ovs_iface = ovs_iface_with_ctrl(ovsdb_iface, ctrl);
