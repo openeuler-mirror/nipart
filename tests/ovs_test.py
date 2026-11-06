@@ -201,6 +201,74 @@ def test_ovs_bridge_apply_and_remove():
     ), f"Timed out waiting for {TEST_APPLY_BR} to be removed"
 
 
+def test_ovs_patch_port_apply():
+    br_a = "br2"
+    br_b = "br3"
+    patch_a = "patch0"
+    patch_b = "patch1"
+    desired_state = load_yaml(f"""---
+        interfaces:
+          - name: {patch_a}
+            type: ovs-interface
+            state: up
+            controller: {br_a}
+            patch:
+              peer: {patch_b}
+          - name: {br_a}
+            type: ovs-bridge
+            state: up
+            bridge:
+              port:
+                - name: {br_a}
+                - name: {patch_a}
+          - name: {patch_b}
+            type: ovs-interface
+            state: up
+            controller: {br_b}
+            patch:
+              peer: {patch_a}
+          - name: {br_b}
+            type: ovs-bridge
+            state: up
+            bridge:
+              port:
+                - name: {br_b}
+                - name: {patch_b}
+        """)
+    absent_state = load_yaml(f"""---
+        interfaces:
+          - name: {br_a}
+            type: ovs-bridge
+            state: absent
+          - name: {br_b}
+            type: ovs-bridge
+            state: absent
+          - name: {patch_a}
+            type: ovs-interface
+            state: absent
+          - name: {patch_b}
+            type: ovs-interface
+            state: absent
+        """)
+    try:
+        nipart.apply(desired_state)
+        patch_ifaces = _get_ifaces_by_name(patch_a)
+        assert patch_ifaces, f"{patch_a} not found after apply"
+        patch_iface = patch_ifaces[0]
+        assert patch_iface["type"] == "ovs-interface"
+        assert patch_iface["patch"]["peer"] == patch_b
+        br_ifaces = [
+            i
+            for i in _get_ifaces_by_name(br_a)
+            if i.get("type") == "ovs-bridge"
+        ]
+        assert br_ifaces
+        ports = {p["name"] for p in br_ifaces[0]["bridge"]["port"]}
+        assert patch_a in ports
+    finally:
+        nipart.apply(absent_state)
+
+
 def test_ovs_global_ovsdb_apply():
     test_key = "nipart-test-key"
     state = NipartClient().query_network_state(NipartQueryOption.running())
