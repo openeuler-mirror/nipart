@@ -48,9 +48,31 @@ def _wait_for_ovs_bridge_gone(br_name, timeout):
 
 @pytest.fixture
 def ovs_bridge():
-    exec_cmd(["ovs-vsctl", "add-br", TEST_OVS_BR], check=False)
+    desired_state = load_yaml(f"""---
+        interfaces:
+          - name: {TEST_OVS_BR}
+            type: ovs-bridge
+            state: up
+            bridge:
+              port:
+                - name: {TEST_OVS_BR}
+          - name: {TEST_OVS_BR}
+            type: ovs-interface
+            state: up
+            controller: {TEST_OVS_BR}
+        """)
+    absent_state = load_yaml(f"""---
+        interfaces:
+          - name: {TEST_OVS_BR}
+            type: ovs-bridge
+            state: absent
+          - name: {TEST_OVS_BR}
+            type: ovs-interface
+            state: absent
+        """)
+    nipart.apply(desired_state)
     yield
-    exec_cmd(["ovs-vsctl", "del-br", TEST_OVS_BR], check=False)
+    nipart.apply(absent_state)
 
 
 def test_ovs_bridge_query(ovs_bridge):
@@ -109,34 +131,25 @@ def test_ovs_bridge_query(ovs_bridge):
 
 
 def test_ovs_bridge_options_query(ovs_bridge):
-    exec_cmd(
-        [
-            "ovs-vsctl",
-            "set",
-            "Bridge",
-            TEST_OVS_BR,
-            "stp_enable=true",
-            "rstp_enable=false",
-            "mcast_snooping_enable=false",
-            "fail_mode=secure",
-        ],
-        check=False,
-    )
-    options = {}
-    for _ in range(RETRY_TIMEOUT):
-        br_ifaces = [
-            i
-            for i in _get_ifaces_by_name(TEST_OVS_BR)
-            if i.get("type") == "ovs-bridge"
-        ]
-        if br_ifaces:
-            options = br_ifaces[0].get("bridge", {}).get("options", {})
-        if (
-            options.get("stp", {}).get("enabled") is True
-            and options.get("fail-mode") == "secure"
-        ):
-            break
-        time.sleep(1)
+    nipart.apply(load_yaml(f"""---
+            interfaces:
+              - name: {TEST_OVS_BR}
+                type: ovs-bridge
+                state: up
+                bridge:
+                  options:
+                    stp: true
+                    rstp: false
+                    mcast-snooping-enable: false
+                    fail-mode: secure
+            """))
+    br_ifaces = [
+        i
+        for i in _get_ifaces_by_name(TEST_OVS_BR)
+        if i.get("type") == "ovs-bridge"
+    ]
+    assert br_ifaces
+    options = br_ifaces[0].get("bridge", {}).get("options", {})
     assert (
         options.get("stp", {}).get("enabled") is True
     ), f"ovs-bridge {TEST_OVS_BR} STP option not applied: {options}"
@@ -356,16 +369,36 @@ def test_ovs_global_ovsdb_apply():
 
 
 def test_ovs_bridge_create_and_remove():
-    exec_cmd(["ovs-vsctl", "add-br", TEST_OVS_BR], check=False)
-    try:
-        assert _wait_for_ovs_bridge(
-            TEST_OVS_BR, RETRY_TIMEOUT
-        ), f"Timed out waiting for {TEST_OVS_BR} after creation"
-        br_ifaces = _get_ifaces_by_name(TEST_OVS_BR)
-        assert len(br_ifaces) == 2
-    finally:
-        exec_cmd(["ovs-vsctl", "del-br", TEST_OVS_BR], check=False)
+    desired_state = load_yaml(f"""---
+        interfaces:
+          - name: {TEST_OVS_BR}
+            type: ovs-bridge
+            state: up
+            bridge:
+              port:
+                - name: {TEST_OVS_BR}
+          - name: {TEST_OVS_BR}
+            type: ovs-interface
+            state: up
+            controller: {TEST_OVS_BR}
+        """)
+    absent_state = load_yaml(f"""---
+        interfaces:
+          - name: {TEST_OVS_BR}
+            type: ovs-bridge
+            state: absent
+          - name: {TEST_OVS_BR}
+            type: ovs-interface
+            state: absent
+        """)
+    nipart.apply(desired_state)
+    assert _wait_for_ovs_bridge(
+        TEST_OVS_BR, RETRY_TIMEOUT
+    ), f"Timed out waiting for {TEST_OVS_BR} after creation"
+    br_ifaces = _get_ifaces_by_name(TEST_OVS_BR)
+    assert len(br_ifaces) == 2
 
+    nipart.apply(absent_state)
     assert _wait_for_ovs_bridge_gone(
         TEST_OVS_BR, RETRY_TIMEOUT
     ), f"Timed out waiting for {TEST_OVS_BR} to be removed"
