@@ -4,14 +4,16 @@ use std::collections::HashMap;
 
 use futures_channel::mpsc::UnboundedSender;
 use nipart::{
-    BaseInterface, MergedNetworkState, NetworkState, NipartError,
-    NipartInterface, NipartIpcConnection, NipartNoDaemon,
+    BaseInterface, Interface, InterfaceLinkState, InterfaceType,
+    MergedNetworkState, NetworkState, NipartError, NipartInterface,
+    NipartIpcConnection, NipartNoDaemon,
 };
 
 use super::{
     NipartDhcpCmd, NipartDhcpDnsInfo, NipartDhcpReply, NipartDhcpV4Worker,
     desired_ssid_for_phy, should_touch_dhcp, should_touch_unchanged_dhcp,
-    wait_wifi_ssid, wifi_cfg_ssid_changed, wifi_ssid_changed,
+    wait_wifi_authorized, wait_wifi_ssid, wifi_cfg_ssid_changed,
+    wifi_ssid_changed,
 };
 use crate::{
     TaskManager, daemon::NipartManagerCmd, log_debug,
@@ -241,6 +243,38 @@ impl NipartDhcpV4Manager {
                                 ),
                             )
                             .await;
+                        }
+                        // mac80211 reports the link up at association,
+                        // before the supplicant authorizes the 802.1X
+                        // port; it drops the DHCP server reply until
+                        // then.  Wait for the WIFI plugin to report the
+                        // phy connected so the first DISCOVER is not
+                        // lost to mozim's discovery backoff.
+                        let current_wifi_linked = match merged_iface
+                            .current
+                            .as_ref()
+                        {
+                            Some(Interface::WifiPhy(phy)) => {
+                                // Some drivers do not publish the SSID
+                                // through netlink; treat an up link as
+                                // an association too.
+                                phy.ssid().is_some()
+                                    || matches!(
+                                        phy.base_iface().link_state,
+                                        Some(InterfaceLinkState::Up)
+                                            | Some(InterfaceLinkState::Dormant)
+                                    )
+                            }
+                            _ => false,
+                        };
+                        if apply_iface.iface_type() == &InterfaceType::WifiPhy
+                            && current_wifi_linked
+                        {
+                            wait_wifi_authorized(
+                                apply_iface.kernel_iface_name(),
+                                plugin_manager,
+                            )
+                            .await?;
                         }
                         self.start_iface_dhcp(apply_iface.base_iface()).await?;
                     } else {

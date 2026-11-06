@@ -24,6 +24,10 @@ pub(crate) use self::{
 use crate::plugin::NipartPluginManager;
 
 const WIFI_SSID_WAIT_TIMEOUT_SECS: u64 = 60;
+/// How long to wait for the WIFI plugin to report a phy as connected (i.e.
+/// shuli authorized the 802.1X port) before starting DHCP anyway.
+const WIFI_AUTHORIZE_WAIT_TIMEOUT_SECS: u64 = 5;
+const WIFI_AUTHORIZE_WAIT_INTERVAL_MS: u64 = 200;
 
 /// Whether a plugin-reported WIFI connection error means the connection
 /// cannot succeed by waiting (e.g. wrong password or unsupported
@@ -239,6 +243,49 @@ pub(crate) async fn wait_wifi_ssid(
             "Timed out waiting for wifi SSID {ssid} on interface {iface_name}"
         ),
     ))
+}
+
+/// Wait until the WIFI plugin reports `iface_name` as connected.
+///
+/// mac80211 brings the carrier up when the station associates, before the
+/// userspace supplicant completes the 4-way handshake.  While the 802.1X
+/// port is unauthorized, mac80211 drops the DHCP server reply, so a DHCP
+/// client started in that window only loses its DISCOVER to mozim's
+/// exponential backoff.  The wifi plugin reports a phy only once shuli has
+/// installed the keys and authorized the port, so wait (bounded) for that
+/// state before starting DHCP.
+pub(crate) async fn wait_wifi_authorized(
+    iface_name: &str,
+    plugin_manager: &mut NipartPluginManager,
+) -> Result<(), NipartError> {
+    let deadline = std::time::Instant::now()
+        + Duration::from_secs(WIFI_AUTHORIZE_WAIT_TIMEOUT_SECS);
+    let kernel_state =
+        NipartNoDaemon::query_network_state(NipartQueryOption::running())
+            .await?;
+    loop {
+        let plugin_states = plugin_manager
+            .query_network_state(NipartQueryOption::running(), &kernel_state)
+            .await?;
+        if plugin_states
+            .iter()
+            .any(|state| state.ifaces.kernel_ifaces.contains_key(iface_name))
+        {
+            return Ok(());
+        }
+        if std::time::Instant::now() >= deadline {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(
+            WIFI_AUTHORIZE_WAIT_INTERVAL_MS,
+        ))
+        .await;
+    }
+    log::debug!(
+        "WIFI phy {iface_name} was not reported connected within \
+         {WIFI_AUTHORIZE_WAIT_TIMEOUT_SECS}s, starting DHCP anyway"
+    );
+    Ok(())
 }
 
 fn wifi_state_has_ssid(
