@@ -29,11 +29,7 @@ pub(crate) struct OvsDbCondition {
 }
 
 impl OvsDbCondition {
-    pub(crate) fn new(
-        column: &str,
-        function: &str,
-        value: Value,
-    ) -> Self {
+    pub(crate) fn new(column: &str, function: &str, value: Value) -> Self {
         Self {
             column: column.to_string(),
             function: function.to_string(),
