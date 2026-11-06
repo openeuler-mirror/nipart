@@ -15,17 +15,44 @@ use super::db::OvsDbCondition;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum OvsDbOperation {
     Select(OvsDbSelect),
-    _Update(OvsDbUpdate),
-    _Mutate(OvsDbMutate),
+    Insert(OvsDbInsert),
+    Update(OvsDbUpdate),
+    Mutate(OvsDbMutate),
 }
 
 impl OvsDbOperation {
     pub(crate) fn to_value(&self) -> Value {
         match self {
             Self::Select(s) => s.to_value(),
-            Self::_Update(s) => s.to_value(),
-            Self::_Mutate(s) => s.to_value(),
+            Self::Insert(s) => s.to_value(),
+            Self::Update(s) => s.to_value(),
+            Self::Mutate(s) => s.to_value(),
         }
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct OvsDbInsert {
+    pub(crate) table: String,
+    pub(crate) uuid_name: String,
+    pub(crate) row: HashMap<String, Value>,
+}
+
+impl OvsDbInsert {
+    pub(crate) fn to_value(&self) -> Value {
+        let mut ret = Map::new();
+        ret.insert("op".to_string(), Value::String("insert".to_string()));
+        ret.insert("table".to_string(), Value::String(self.table.clone()));
+        ret.insert(
+            "uuid-name".to_string(),
+            Value::String(self.uuid_name.clone()),
+        );
+        let mut row_map = Map::new();
+        for (k, v) in self.row.iter() {
+            row_map.insert(k.to_string(), v.clone());
+        }
+        ret.insert("row".to_string(), Value::Object(row_map));
+        Value::Object(ret)
     }
 }
 
