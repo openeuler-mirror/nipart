@@ -33,8 +33,8 @@ futures-util = "0.3.11"
 futures-channel = "0.3.11"
 rand = "0.10"
 clap = { version = "4.5", features = [ "cargo"] }
-wl-nl80211 = "0.8.0"
-nl-macsec = "0.2.1"
+wl-nl80211 = "0.9.0"
+nl-macsec = "0.2.2"
 shuli-wifi = { git = "https://github.com/cathay4t/shuli.git" }
 shuli-wired = { git = "https://github.com/cathay4t/shuli.git" }
 syn = { version = "3.0", default-features = false, features = [ "derive" ] }
@@ -54,10 +54,10 @@ version = "0.3.4"
 default-features = false
 
 [workspace.dependencies.ethtool]
-version = "0.3.0"
+version = "0.4.0"
 
 [workspace.dependencies.nl-wireguard]
-version = "0.3.0"
+version = "0.3.1"
 
 [workspace.dependencies.rtnetlink]
 git = "https://github.com/rust-netlink/rtnetlink"
