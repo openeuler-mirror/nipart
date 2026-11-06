@@ -904,7 +904,18 @@ impl Interfaces {
     pub fn merge(&mut self, new_ifaces: &Self) -> Result<(), NipartError> {
         for new_iface in new_ifaces.iter() {
             if let Some(old_iface) = self.get_mut(new_iface.base_iface()) {
-                *old_iface = old_iface.merge(new_iface)?;
+                if old_iface.iface_type() != new_iface.iface_type()
+                    && !new_iface.iface_type().is_unknown()
+                {
+                    // A plugin may refine the kernel interface type, e.g.
+                    // an OVS internal interface is a kernel `tun` device
+                    // with the netdev datapath but must be reported as
+                    // `ovs-interface`. Replace the kernel entry instead of
+                    // merging incompatible types.
+                    *old_iface = new_iface.clone();
+                } else {
+                    *old_iface = old_iface.merge(new_iface)?;
+                }
             } else {
                 self.push(new_iface.clone())
             }
