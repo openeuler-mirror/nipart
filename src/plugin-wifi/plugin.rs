@@ -21,7 +21,8 @@ use crate::{
     NipartWpaConn,
     apply::{
         WifiClientState, WifiConnectError, WifiLiveState,
-        clear_applied_connect_errors, latched_connect_error,
+        apply_changes_wifi, clear_applied_connect_errors,
+        latched_connect_error,
     },
 };
 
@@ -228,6 +229,13 @@ impl NipartPlugin for NipartPluginWifi {
         // on the stale error.
         if let Ok(mut errors) = plugin.wifi_errors.lock() {
             clear_applied_connect_errors(&mut errors, &ifaces);
+        }
+        // A wifi-phy IP-only re-apply (e.g. after a link-up event) is a
+        // no-op for this plugin. Dropping it here keeps it from
+        // cancelling the shuli client's in-flight `run()` future in the
+        // apply worker (the worker multiplexes requests with `select!`).
+        if !apply_changes_wifi(&ifaces, _opt.force) {
+            return Ok(());
         }
         // Never block: enqueue the request to the dedicated apply worker
         // and return immediately. The daemon verification stage waits and

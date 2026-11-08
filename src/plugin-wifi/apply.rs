@@ -897,6 +897,41 @@ fn has_wifi_ssid_up_request(ifaces: &[Interface]) -> bool {
     })
 }
 
+/// Whether an apply can change anything this plugin manages.
+///
+/// When a wifi-phy's link comes up, the daemon re-applies the whole
+/// network state to install its IP config. Such an apply carries the
+/// wifi-phy without a wifi section and is a no-op for this plugin.
+/// Enqueuing it is still harmful: the apply worker polls the request
+/// channel with `select!`, so the request cancels the shuli client's
+/// in-flight `run()` future - right in the middle of the 4-way
+/// handshake in the worst case. Skip it here, before it reaches the
+/// worker.
+///
+/// Real wifi work is: a wifi config (WifiCfg/WifiPhy with a `wifi`
+/// section), an absent/down/ignored wifi interface (removal or
+/// disconnect), an explicit `npt up <SSID>`, or a forced apply.
+pub(crate) fn apply_changes_wifi(ifaces: &[Interface], force: bool) -> bool {
+    if force || has_wifi_ssid_up_request(ifaces) {
+        return true;
+    }
+    ifaces.iter().any(|iface| match iface {
+        Interface::WifiCfg(cfg) => {
+            cfg.wifi.is_some()
+                || iface.is_absent()
+                || iface.is_down()
+                || iface.is_ignore()
+        }
+        Interface::WifiPhy(phy) => {
+            phy.wifi.is_some()
+                || iface.is_absent()
+                || iface.is_down()
+                || iface.is_ignore()
+        }
+        _ => false,
+    })
+}
+
 /// Kernel names of the up `wifi-phy` interfaces carried by this apply.
 ///
 /// A `wifi-cfg` without `base-iface` binds to any eligible wifi-phy, so it
