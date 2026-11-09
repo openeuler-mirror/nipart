@@ -280,7 +280,7 @@ pub struct OvsBridgeBondConfig {
 }
 
 impl OvsBridgeBondConfig {
-    pub(crate) fn ports(&self) -> Vec<&str> {
+    pub fn ports(&self) -> Vec<&str> {
         self.ports
             .as_ref()
             .map(|ports| ports.iter().map(|p| p.name.as_str()).collect())
