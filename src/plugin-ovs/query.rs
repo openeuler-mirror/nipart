@@ -485,3 +485,172 @@ fn get_dpdk_mtu(ovsdb_iface: &OvsDbEntry) -> Option<u64> {
         None
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+
+    fn entry(name: &str) -> OvsDbEntry {
+        let mut ret = OvsDbEntry::default();
+        ret.name = name.to_string();
+        ret
+    }
+
+    fn range(min: u16, max: u16) -> BridgeVlanRange {
+        let mut ret = BridgeVlanRange::default();
+        ret.min = min;
+        ret.max = max;
+        ret
+    }
+
+    fn options(mut pairs: Vec<(&str, Value)>) -> Value {
+        let data: Vec<Value> = pairs
+            .drain(..)
+            .map(|(k, v)| json!([k, v]))
+            .collect();
+        json!(["map", data])
+    }
+
+    #[test]
+    fn test_parse_ovs_bridge_options_and_ports() {
+        let mut br = entry("br0");
+        br.ports = vec!["p1".to_string(), "p2".to_string()];
+        br.options.insert("stp_enable".to_string(), json!(true));
+        br.options.insert("rstp_enable".to_string(), json!(false));
+        br.options.insert("mcast_snooping_enable".to_string(), json!(false));
+        br.options.insert("fail_mode".to_string(), json!("secure"));
+        br.options.insert("datapath_type".to_string(), json!("netdev"));
+
+        let mut p1 = entry("eth1");
+        p1.ports = vec!["i1".to_string()];
+        p1.options.insert("vlan_mode".to_string(), json!("access"));
+        p1.options.insert("tag".to_string(), json!(10));
+        p1.other_config
+            .insert("stp-path-cost".to_string(), "2".to_string());
+
+        let mut p2 = entry("bond1");
+        p2.ports = vec!["i2".to_string(), "i3".to_string()];
+        p2.options
+            .insert("bond_mode".to_string(), json!("balance-tcp"));
+        p2.options.insert("bond_updelay".to_string(), json!(100));
+        p2.options.insert("bond_downdelay".to_string(), json!(0));
+        p2.external_ids
+            .insert("owner".to_string(), "nipart".to_string());
+
+        let ports = HashMap::from([
+            ("p1".to_string(), p1),
+            ("p2".to_string(), p2),
+        ]);
+        let ifaces = HashMap::from([
+            ("i1".to_string(), entry("eth1")),
+            ("i2".to_string(), entry("eth2")),
+            ("i3".to_string(), entry("eth3")),
+        ]);
+
+        let conf = parse_ovs_bridge_conf(&br, &ports, &ifaces);
+        let options = conf.options.unwrap();
+        assert_eq!(options.stp.unwrap().enabled, Some(true));
+        assert_eq!(options.rstp, Some(false));
+        assert_eq!(options.mcast_snooping_enable, Some(false));
+        assert_eq!(options.fail_mode.as_deref(), Some("secure"));
+        assert_eq!(options.datapath.as_deref(), Some("netdev"));
+
+        let port_confs = conf.ports.unwrap();
+        assert_eq!(port_confs[0].name, "eth1");
+        let vlan = port_confs[0].vlan.as_ref().unwrap();
+        assert_eq!(vlan.mode, Some(BridgeVlanMode::Access));
+        assert_eq!(vlan.tag, Some(10));
+        assert_eq!(
+            port_confs[0]
+                .ovsdb
+                .as_ref()
+                .unwrap()
+                .other_config
+                .as_ref()
+                .unwrap()
+                .get("stp-path-cost"),
+            Some(&Some("2".to_string()))
+        );
+
+        let bond = port_confs[1].bond.as_ref().unwrap();
+        assert_eq!(bond.mode, Some(OvsBridgeBondMode::BalanceTcp));
+        assert_eq!(bond.bond_updelay, Some(100));
+        assert_eq!(bond.bond_downdelay, None);
+        assert_eq!(bond.ports(), vec!["eth2", "eth3"]);
+        assert_eq!(
+            bond.ovsdb
+                .as_ref()
+                .unwrap()
+                .external_ids
+                .as_ref()
+                .unwrap()
+                .get("owner"),
+            Some(&Some("nipart".to_string()))
+        );
+    }
+
+    #[test]
+    fn test_parse_ovs_trunk_vlan() {
+        let mut port = entry("eth1");
+        port.ports = vec!["i1".to_string()];
+        port.options.insert("vlan_mode".to_string(), json!("trunk"));
+        port.options.insert("tag".to_string(), json!(5));
+        port.options.insert(
+            "trunks".to_string(),
+            json!(["set", [1, 2, 10, 11]]),
+        );
+        let ports = HashMap::from([("p1".to_string(), port)]);
+        let mut br = entry("br0");
+        br.ports = vec!["p1".to_string()];
+        let ifaces = HashMap::from([("i1".to_string(), entry("eth1"))]);
+
+        let conf = parse_ovs_bridge_conf(&br, &ports, &ifaces);
+        let vlan = conf.ports.unwrap()[0].vlan.clone().unwrap();
+        assert_eq!(vlan.mode, Some(BridgeVlanMode::Trunk));
+        assert_eq!(vlan.tag, Some(5));
+        assert_eq!(vlan.enable_native, Some(true));
+        let tags = vlan.trunk_tags.unwrap();
+        assert_eq!(
+            tags,
+            vec![
+                BridgeVlanTrunkTag::IdRange(range(1, 2)),
+                BridgeVlanTrunkTag::IdRange(range(10, 11)),
+            ]
+        );
+    }
+
+    #[test]
+    fn test_parse_ovs_patch_and_dpdk() {
+        let mut patch = entry("patch0");
+        patch.iface_type = "patch".to_string();
+        patch
+            .options
+            .insert("options".to_string(), options(vec![("peer", json!("patch1"))]));
+        assert_eq!(
+            parse_ovs_patch_conf(&patch).unwrap().peer.as_str(),
+            "patch1"
+        );
+
+        let mut dpdk = entry("dpdk0");
+        dpdk.iface_type = "dpdk".to_string();
+        dpdk.options.insert(
+            "options".to_string(),
+            options(vec![
+                ("dpdk-devargs", json!("0000:00:00.1")),
+                ("n_rxq", json!("4")),
+                ("n_rxq_desc", json!("512")),
+                ("dpdk-lsc-interrupt", json!("true")),
+            ]),
+        );
+        dpdk.options.insert("mtu".to_string(), json!(9000));
+        let conf = parse_ovs_iface_dpdk_conf(&dpdk).unwrap();
+        assert_eq!(conf.devargs, "0000:00:00.1");
+        assert_eq!(conf.rx_queue, Some(4));
+        assert_eq!(conf.n_rxq_desc, Some(512));
+        assert_eq!(conf.n_txq_desc, None);
+        assert_eq!(conf.lsc_interrupt, Some(true));
+        assert_eq!(get_dpdk_mtu(&dpdk), Some(9000));
+    }
+}
