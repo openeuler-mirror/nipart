@@ -29,6 +29,18 @@ pub(crate) struct OvsDbCondition {
 }
 
 impl OvsDbCondition {
+    pub(crate) fn new(
+        column: &str,
+        function: &str,
+        value: Value,
+    ) -> Self {
+        Self {
+            column: column.to_string(),
+            function: function.to_string(),
+            value,
+        }
+    }
+
     pub(crate) fn to_value(&self) -> Value {
         Value::Array(vec![
             Value::String(self.column.to_string()),
@@ -237,7 +249,7 @@ fn convert_str_map(
     data.into_iter().map(|(k, v)| (k, Some(v))).collect()
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub(crate) struct OvsDbEntry {
     pub(crate) uuid: String,
     pub(crate) name: String,
