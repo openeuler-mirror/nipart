@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     InterfaceType, JsonDisplayHideSecrets, MergedDnsResolver, MergedInterfaces,
     MergedRouteRules, MergedRoutes, NetworkState, NipartApplyOption,
-    NipartError, NipartInterface, NipartWaitOnline,
+    NipartError, NipartInterface, NipartWaitOnline, OvsDbGlobalConfig,
 };
 
 #[derive(
@@ -36,6 +36,9 @@ pub struct MergedNetworkState {
     pub wait_online_for_save: Option<NipartWaitOnline>,
     pub option: NipartApplyOption,
     pub desired: NetworkState,
+    /// Desired OpenvSwitch global database configuration.
+    #[serde(default)]
+    pub ovsdb: Option<OvsDbGlobalConfig>,
 }
 
 impl MergedNetworkState {
@@ -124,6 +127,7 @@ impl MergedNetworkState {
                 .unwrap_or_default(),
             wait_online_for_save,
             option,
+            ovsdb: desired_clone.ovsdb.clone(),
             desired: desired_clone,
         })
     }
@@ -147,6 +151,7 @@ impl MergedNetworkState {
             wait_online: self.desired.wait_online.clone(),
             version: self.version,
             description: self.description.clone(),
+            ovsdb: self.ovsdb.clone(),
         }
     }
 
@@ -161,6 +166,7 @@ impl MergedNetworkState {
             wait_online: self.wait_online_for_save.clone(),
             version: self.version,
             description: self.description_for_save.clone(),
+            ovsdb: self.ovsdb.clone(),
         }
     }
 
