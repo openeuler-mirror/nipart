@@ -340,6 +340,75 @@ def test_ovs_patch_port_apply():
         nipart.apply(absent_state)
 
 
+def _hugepages_available():
+    try:
+        with open("/proc/meminfo") as fd:
+            for line in fd:
+                if line.startswith("HugePages_Total:"):
+                    return int(line.split()[1]) > 0
+    except OSError:
+        pass
+    return False
+
+
+@pytest.mark.skipif(
+    not _hugepages_available(), reason="Hugepages are not available"
+)
+def test_ovs_dpdk_apply():
+    br = "br-dpdk"
+    dpdk_port = "dpdk0"
+    desired_state = load_yaml(f"""---
+        interfaces:
+          - name: {br}
+            type: ovs-bridge
+            state: up
+            bridge:
+              options:
+                datapath: netdev
+              port:
+                - name: {br}
+                - name: {dpdk_port}
+          - name: {br}
+            type: ovs-interface
+            state: up
+            controller: {br}
+          - name: {dpdk_port}
+            type: ovs-interface
+            state: up
+            controller: {br}
+            dpdk:
+              devargs: eth_null0
+              rx-queue: 1
+        ovs-db:
+          other_config:
+            dpdk-init: "true"
+        """)
+    absent_state = load_yaml(f"""---
+        interfaces:
+          - name: {br}
+            type: ovs-bridge
+            state: absent
+        """)
+    try:
+        try:
+            nipart.apply(desired_state)
+        except nipart.NipartError as err:
+            pytest.skip(f"DPDK is not usable: {err}")
+        dpdk_ifaces = _get_ifaces_by_name(dpdk_port)
+        assert dpdk_ifaces, f"{dpdk_port} not found after apply"
+        dpdk_iface = dpdk_ifaces[0]
+        assert dpdk_iface["type"] == "ovs-interface"
+        assert dpdk_iface["dpdk"]["devargs"] == "eth_null0"
+        assert dpdk_iface["dpdk"]["rx-queue"] == 1
+        br_ifaces = [
+            i for i in _get_ifaces_by_name(br) if i.get("type") == "ovs-bridge"
+        ]
+        assert br_ifaces
+        assert br_ifaces[0]["bridge"]["options"]["datapath"] == "netdev"
+    finally:
+        nipart.apply(absent_state)
+
+
 def test_ovs_global_ovsdb_apply():
     test_key = "nipart-test-key"
     state = NipartClient().query_network_state(NipartQueryOption.running())
