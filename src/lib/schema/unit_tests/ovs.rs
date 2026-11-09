@@ -78,10 +78,7 @@ fn test_ovs_state_deserialize() {
     let br_conf = br.bridge.as_ref().unwrap();
     assert_eq!(br_conf.allow_extra_ports, Some(true));
     let options = br_conf.options.as_ref().unwrap();
-    assert_eq!(
-        options.stp.as_ref().and_then(|s| s.enabled),
-        Some(true)
-    );
+    assert_eq!(options.stp.as_ref().and_then(|s| s.enabled), Some(true));
     assert_eq!(options.rstp, Some(false));
     assert_eq!(options.mcast_snooping_enable, Some(false));
     assert_eq!(options.fail_mode.as_deref(), Some("secure"));

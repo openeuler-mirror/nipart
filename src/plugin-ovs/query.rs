@@ -9,8 +9,8 @@
 use std::collections::HashMap;
 
 use nipart::{
-    BaseInterface, BridgeVlanTrunkTag, BridgeVlanConfig, BridgeVlanMode,
-    BridgeVlanRange, Interface, InterfaceType, Interfaces, NetworkState,
+    BaseInterface, BridgeVlanConfig, BridgeVlanMode, BridgeVlanRange,
+    BridgeVlanTrunkTag, Interface, InterfaceType, Interfaces, NetworkState,
     NipartError, NipartInterface, NipartQueryOption, OvsBridgeBondConfig,
     OvsBridgeBondMode, OvsBridgeBondPortConfig, OvsBridgeConfig,
     OvsBridgeInterface, OvsBridgeOptions, OvsBridgePortConfig,
@@ -343,9 +343,7 @@ fn convert_map(
         .collect()
 }
 
-fn parse_ovs_vlan_conf(
-    ovsdb_port: &OvsDbEntry,
-) -> Option<BridgeVlanConfig> {
+fn parse_ovs_vlan_conf(ovsdb_port: &OvsDbEntry) -> Option<BridgeVlanConfig> {
     if let Some(Value::String(mode)) = ovsdb_port.options.get("vlan_mode") {
         let mut ret = BridgeVlanConfig::default();
         let mode = match mode.as_str() {
@@ -377,8 +375,7 @@ fn parse_ovs_vlan_conf(
                 ovsdb_port.options.get("trunks")
                 && let Some(tag) = trunk_tag.as_u64()
             {
-                ret.trunk_tags =
-                    Some(vec![BridgeVlanTrunkTag::Id(tag as u16)]);
+                ret.trunk_tags = Some(vec![BridgeVlanTrunkTag::Id(tag as u16)]);
             }
         }
         Some(ret)
@@ -493,9 +490,10 @@ mod tests {
     use super::*;
 
     fn entry(name: &str) -> OvsDbEntry {
-        let mut ret = OvsDbEntry::default();
-        ret.name = name.to_string();
-        ret
+        OvsDbEntry {
+            name: name.to_string(),
+            ..Default::default()
+        }
     }
 
     fn range(min: u16, max: u16) -> BridgeVlanRange {
@@ -506,10 +504,8 @@ mod tests {
     }
 
     fn options(mut pairs: Vec<(&str, Value)>) -> Value {
-        let data: Vec<Value> = pairs
-            .drain(..)
-            .map(|(k, v)| json!([k, v]))
-            .collect();
+        let data: Vec<Value> =
+            pairs.drain(..).map(|(k, v)| json!([k, v])).collect();
         json!(["map", data])
     }
 
@@ -519,9 +515,11 @@ mod tests {
         br.ports = vec!["p1".to_string(), "p2".to_string()];
         br.options.insert("stp_enable".to_string(), json!(true));
         br.options.insert("rstp_enable".to_string(), json!(false));
-        br.options.insert("mcast_snooping_enable".to_string(), json!(false));
+        br.options
+            .insert("mcast_snooping_enable".to_string(), json!(false));
         br.options.insert("fail_mode".to_string(), json!("secure"));
-        br.options.insert("datapath_type".to_string(), json!("netdev"));
+        br.options
+            .insert("datapath_type".to_string(), json!("netdev"));
 
         let mut p1 = entry("eth1");
         p1.ports = vec!["i1".to_string()];
@@ -539,10 +537,8 @@ mod tests {
         p2.external_ids
             .insert("owner".to_string(), "nipart".to_string());
 
-        let ports = HashMap::from([
-            ("p1".to_string(), p1),
-            ("p2".to_string(), p2),
-        ]);
+        let ports =
+            HashMap::from([("p1".to_string(), p1), ("p2".to_string(), p2)]);
         let ifaces = HashMap::from([
             ("i1".to_string(), entry("eth1")),
             ("i2".to_string(), entry("eth2")),
@@ -597,10 +593,8 @@ mod tests {
         port.ports = vec!["i1".to_string()];
         port.options.insert("vlan_mode".to_string(), json!("trunk"));
         port.options.insert("tag".to_string(), json!(5));
-        port.options.insert(
-            "trunks".to_string(),
-            json!(["set", [1, 2, 10, 11]]),
-        );
+        port.options
+            .insert("trunks".to_string(), json!(["set", [1, 2, 10, 11]]));
         let ports = HashMap::from([("p1".to_string(), port)]);
         let mut br = entry("br0");
         br.ports = vec!["p1".to_string()];
@@ -625,9 +619,10 @@ mod tests {
     fn test_parse_ovs_patch_and_dpdk() {
         let mut patch = entry("patch0");
         patch.iface_type = "patch".to_string();
-        patch
-            .options
-            .insert("options".to_string(), options(vec![("peer", json!("patch1"))]));
+        patch.options.insert(
+            "options".to_string(),
+            options(vec![("peer", json!("patch1"))]),
+        );
         assert_eq!(
             parse_ovs_patch_conf(&patch).unwrap().peer.as_str(),
             "patch1"
