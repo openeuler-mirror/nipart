@@ -2,17 +2,19 @@
 
 * [OpenvSwitch 网桥](#openvswitch-网桥)
     * [`bridge`](#bridge)
-        * [`ports`：网桥端口](#ports网桥端口)
-            * [`name`：端口名称](#name端口名称)
-    * [端口接口](#端口接口)
-    * [OVS 内部接口](#ovs-内部接口)
+        * [`options`](#options)
+        * [`port`](#port)
+    * [`ovs-db`](#ovs-db)
+    * [OVS 接口](#ovs-接口)
+        * [`patch`](#patch)
+        * [`dpdk`](#dpdk)
     * [限制](#限制)
 
 <!-- vim-markdown-toc -->
 
 # OpenvSwitch 网桥
 
-OVS 网桥配置的 YAML 示例：
+nipart 采用与 nmstate 一致的 OVS YAML 模式。示例：
 
 ```yaml
 version: 1
@@ -21,54 +23,93 @@ interfaces:
   type: ovs-bridge
   state: up
   bridge:
-    ports:
+    options:
+      stp: true
+      rstp: false
+      mcast-snooping-enable: false
+      fail-mode: secure
+    port:
     - name: eth1
-    - name: eth2
-- name: br0
+      vlan:
+        mode: access
+        tag: 2
+    - name: ovs0
+      ovs-db:
+        other_config:
+          stp-path-cost: "2"
+    - name: bond1
+      link-aggregation:
+        mode: balance-slb
+        port:
+        - name: eth2
+        - name: eth3
+- name: ovs0
   type: ovs-interface
   state: up
-  controller: br0
-  ipv4:
-    enabled: false
-  ipv6:
-    enabled: false
-- name: eth1
-  type: ovs-interface
-  state: up
-  controller: br0
-- name: eth2
-  type: ovs-interface
-  state: up
-  controller: br0
+ovs-db:
+  other_config:
+    dpdk-init: "true"
 ```
 
-OVS 网桥由三部分组成：`ovs-bridge` 接口本身、一个用于网桥内部接口的
-`ovs-interface`，以及每个端口的 `ovs-interface` 条目。
+OVS 网桥由 `ovs-bridge` 接口本身、网桥内部接口的 `ovs-interface`，以及
+每个端口的 `ovs-interface` 组成。
 
 ## `bridge`
 
-OVS 网桥配置。
+### `options`
 
-### `ports`：网桥端口
+* `stp`：STP 启用状态，支持布尔值或 `{enabled: true}`。
+* `rstp`：RSTP 启用状态。
+* `mcast-snooping-enable`：组播侦听启用状态。
+* `fail-mode`：OVS 网桥 fail mode。
+* `datapath`：DPDK 场景设置为 `netdev`。
 
-附加到网桥的端口名称列表。每个端口条目包含：
+`allow-extra-ports` 与 `allow-extra-patch-ports` 控制校验时是否允许额外端口。
 
-#### `name`：端口名称
+### `port`
 
-附加到此 OVS 网桥的端口接口名称。对应的接口应定义为
-`type: ovs-interface` 且 `controller: <bridge-name>`。
+每个端口条目支持：
 
-## 端口接口
+* `name`：端口名称。
+* `vlan`：OVS 端口 VLAN 配置（`mode`、`tag`、`trunk-tags`、
+  `enable-native`）。
+* `ovs-db`：OVS `Port` 表设置。
+* `link-aggregation`：OVS bond，支持 `mode`（`active-backup`、
+  `balance-slb`、`balance-tcp`、`lacp`）、`port` 列表、
+  `bond-updelay`、`bond-downdelay` 与 `ovs-db`。
 
-端口定义为单独的接口，`type` 为 `ovs-interface`，`controller` 设置为
-OVS 网桥名称。它们继承所有基础接口属性，包括 IP 配置。
+## `ovs-db`
 
-## OVS 内部接口
+接口、端口、网桥及全局 OVS 数据库设置均使用 `external_ids` 与
+`other_config` 映射。省略的键保留当前值，设置为 `null` 则删除该键。
 
-网桥本身通常有一个与网桥同名的 `ovs-interface`，作为网桥的内部接口并
-配置 IP。
+## OVS 接口
+
+### `patch`
+
+```yaml
+- name: patch0
+  type: ovs-interface
+  state: up
+  patch:
+    peer: patch1
+```
+
+### `dpdk`
+
+```yaml
+- name: ovs0
+  type: ovs-interface
+  state: up
+  dpdk:
+    devargs: "0000:00:00.1"
+    rx-queue: 10
+    n-rxq-desc: 512
+    n-txq-desc: 512
+    lsc-interrupt: false
+```
 
 ## 限制
 
-* 尚不支持 OVS Bond。
-* 尚不支持 OVS `patch` 和 `dpdk` 接口类型。
+* 尚未实现 OVS 配置的应用；nipart 当前可查询 OVS 网桥、端口、bond、
+  VLAN、patch/DPDK 接口以及 OVSDB 设置。
