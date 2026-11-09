@@ -8,7 +8,7 @@
     * [OVS 接口](#ovs-接口)
         * [`patch`](#patch)
         * [`dpdk`](#dpdk)
-    * [限制](#限制)
+* [应用配置](#应用配置)
 
 <!-- vim-markdown-toc -->
 
@@ -53,6 +53,9 @@ ovs-db:
 
 OVS 网桥由 `ovs-bridge` 接口本身、网桥内部接口的 `ovs-interface`，以及
 每个端口的 `ovs-interface` 组成。
+
+使用 netdev 数据路径时，OVS 内部接口在内核中呈现为 TAP（`tun`）设备。
+nipart 仍将其上报为 `ovs-interface`，避免内核设备类型泄漏到状态中。
 
 ## `bridge`
 
