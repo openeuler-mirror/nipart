@@ -9,10 +9,15 @@
 use std::collections::HashMap;
 
 use nipart::{
-    BaseInterface, Interface, InterfaceType, Interfaces, NetworkState,
-    NipartError, NipartInterface, NipartQueryOption, OvsBridgeConfig,
-    OvsBridgeInterface, OvsBridgePortConfig, OvsInterface,
+    BaseInterface, BridgeVlanTrunkTag, BridgeVlanConfig, BridgeVlanMode,
+    BridgeVlanRange, Interface, InterfaceType, Interfaces, NetworkState,
+    NipartError, NipartInterface, NipartQueryOption, OvsBridgeBondConfig,
+    OvsBridgeBondMode, OvsBridgeBondPortConfig, OvsBridgeConfig,
+    OvsBridgeInterface, OvsBridgeOptions, OvsBridgePortConfig,
+    OvsBridgeStpOptions, OvsDbIfaceConfig, OvsDpdkConfig, OvsInterface,
+    OvsPatchConfig,
 };
+use serde_json::Value;
 
 use super::db::{OvsDbConnection, OvsDbEntry};
 
@@ -39,10 +44,14 @@ pub(crate) async fn query_ovs_state(
     let ovsdb_ports = cli.get_ovs_ports().await?;
 
     for ovsdb_br in ovsdb_brs.values() {
-        let base_iface = BaseInterface::new(
+        let mut base_iface = BaseInterface::new(
             ovsdb_br.name.to_string(),
             InterfaceType::OvsBridge,
         );
+        base_iface.ovsdb = Some(parse_ovs_db_conf(
+            &ovsdb_br.external_ids,
+            &ovsdb_br.other_config,
+        ));
         let bridge_conf =
             parse_ovs_bridge_conf(ovsdb_br, &ovsdb_ports, &ovsdb_ifaces);
         net_state.ifaces.push(Interface::OvsBridge(Box::new(
@@ -75,6 +84,8 @@ pub(crate) async fn query_ovs_state(
             cur_net_state,
         );
     }
+
+    net_state.ovsdb = Some(cli.get_global_conf().await?);
     Ok(net_state)
 }
 
@@ -105,16 +116,13 @@ fn fill_ovs_iface(
                 iface.base_iface_mut().controller = Some(ctrl.to_string());
                 iface.base_iface_mut().controller_type =
                     Some(InterfaceType::OvsBridge);
+                if let Some(ovsdb) = parse_ovs_iface_db_conf(ovsdb_iface) {
+                    iface.base_iface_mut().ovsdb = Some(ovsdb);
+                }
                 ifaces.push(iface);
             }
         }
-        "internal" | "patch" | "dpdk" => {
-            if matches!(ovsdb_iface.iface_type.as_str(), "patch" | "dpdk") {
-                log::info!(
-                    "OVS {} is not supported yet",
-                    ovsdb_iface.iface_type.as_str()
-                );
-            }
+        "internal" => {
             if let Some(cur_iface) =
                 cur_net_state.ifaces.kernel_ifaces.get(&ovsdb_iface.name)
             {
@@ -122,28 +130,49 @@ fn fill_ovs_iface(
                 iface.base_iface_mut().controller = Some(ctrl.to_string());
                 iface.base_iface_mut().controller_type =
                     Some(InterfaceType::OvsBridge);
+                if let Some(ovsdb) = parse_ovs_iface_db_conf(ovsdb_iface) {
+                    iface.base_iface_mut().ovsdb = Some(ovsdb);
+                }
                 ifaces.push(iface);
             } else {
                 log::debug!(
-                    "OVSDB has {} interface {}, creating OvsInterface entry",
-                    ovsdb_iface.iface_type.as_str(),
+                    "OVSDB has internal interface {}, creating OvsInterface \
+                     entry",
                     ovsdb_iface.name
                 );
-                let mut base = BaseInterface::new(
-                    ovsdb_iface.name.to_string(),
-                    InterfaceType::OvsInterface,
-                );
-                base.controller = Some(ctrl.to_string());
-                base.controller_type = Some(InterfaceType::OvsBridge);
                 ifaces.push(Interface::OvsInterface(Box::new(
-                    OvsInterface::new(base),
+                    ovs_iface_with_ctrl(ovsdb_iface, ctrl),
                 )));
             }
+        }
+        "patch" => {
+            let mut ovs_iface = ovs_iface_with_ctrl(ovsdb_iface, ctrl);
+            ovs_iface.patch = parse_ovs_patch_conf(ovsdb_iface);
+            ifaces.push(Interface::OvsInterface(Box::new(ovs_iface)));
+        }
+        "dpdk" => {
+            let mut ovs_iface = ovs_iface_with_ctrl(ovsdb_iface, ctrl);
+            ovs_iface.dpdk = parse_ovs_iface_dpdk_conf(ovsdb_iface);
+            // DPDK interface does not have kernel representative, the MTU is
+            // set in ovsdb.
+            ovs_iface.base.mtu = get_dpdk_mtu(ovsdb_iface);
+            ifaces.push(Interface::OvsInterface(Box::new(ovs_iface)));
         }
         i => {
             log::debug!("Unknown OVS interface type '{i}'");
         }
     }
+}
+
+fn ovs_iface_with_ctrl(ovsdb_iface: &OvsDbEntry, ctrl: &str) -> OvsInterface {
+    let mut base = BaseInterface::new(
+        ovsdb_iface.name.to_string(),
+        InterfaceType::OvsInterface,
+    );
+    base.controller = Some(ctrl.to_string());
+    base.controller_type = Some(InterfaceType::OvsBridge);
+    base.ovsdb = parse_ovs_iface_db_conf(ovsdb_iface);
+    OvsInterface::new(base)
 }
 
 fn parse_ovs_bridge_conf(
@@ -156,7 +185,11 @@ fn parse_ovs_bridge_conf(
     for port_uuid in ovsdb_br.ports.as_slice() {
         if let Some(ovsdb_port) = ovsdb_ports.get(port_uuid) {
             let mut port_conf = OvsBridgePortConfig::default();
+            // OVS bond will have multiple ports where its logical(in-database)
+            // name should be used instead of kernel interface name.
             if ovsdb_port.ports.len() == 1 {
+                // The port name is not kernel interface name, so we use
+                // Interface table for kernel interface name if found.
                 if let Some(ovsdb_iface) =
                     ovsdb_ifaces.get(ovsdb_port.ports.first().unwrap())
                 {
@@ -165,12 +198,290 @@ fn parse_ovs_bridge_conf(
                     port_conf.name.clone_from(&ovsdb_port.name);
                 }
             } else {
-                log::warn!("Not supporting OVS Bond yet");
+                port_conf.name.clone_from(&ovsdb_port.name);
             }
+            if ovsdb_port.ports.len() > 1 {
+                port_conf.bond =
+                    Some(parse_ovs_bond_conf(ovsdb_port, ovsdb_ifaces));
+            } else {
+                port_conf.ovsdb = parse_ovs_port_db_conf(ovsdb_port);
+            }
+            port_conf.vlan = parse_ovs_vlan_conf(ovsdb_port);
             port_confs.push(port_conf);
         }
     }
-    port_confs.sort_unstable_by(|a, b| a.name.as_str().cmp(b.name.as_str()));
+    ret.options = Some(parse_ovs_bridge_options(&ovsdb_br.options));
+    port_confs.sort_unstable_by(|a, b| {
+        (a.bond.is_some(), a.name.as_str())
+            .cmp(&(b.bond.is_some(), b.name.as_str()))
+    });
     ret.ports = Some(port_confs);
     ret
+}
+
+fn parse_ovs_bridge_options(
+    ovsdb_opts: &HashMap<String, Value>,
+) -> OvsBridgeOptions {
+    let mut ret = OvsBridgeOptions::default();
+    if let Some(Value::String(v)) = ovsdb_opts.get("fail_mode") {
+        ret.fail_mode = Some(v.to_string());
+    } else {
+        ret.fail_mode = Some(String::new());
+    }
+    if let Some(Value::Bool(v)) = ovsdb_opts.get("stp_enable") {
+        ret.stp = Some(OvsBridgeStpOptions::new_enabled(*v));
+    }
+    if let Some(Value::Bool(v)) = ovsdb_opts.get("rstp_enable") {
+        ret.rstp = Some(*v);
+    }
+    if let Some(Value::Bool(v)) = ovsdb_opts.get("mcast_snooping_enable") {
+        ret.mcast_snooping_enable = Some(*v);
+    }
+    if let Some(Value::String(v)) = ovsdb_opts.get("datapath_type") {
+        ret.datapath = Some(v.to_string());
+    }
+    ret
+}
+
+fn parse_ovs_bond_conf(
+    ovsdb_port: &OvsDbEntry,
+    ovsdb_ifaces: &HashMap<String, OvsDbEntry>,
+) -> OvsBridgeBondConfig {
+    let mut bond_conf = OvsBridgeBondConfig::default();
+    let mut bond_port_confs = Vec::new();
+    for bond_port_uuid in ovsdb_port.ports.as_slice() {
+        if let Some(ovsdb_iface) = ovsdb_ifaces.get(bond_port_uuid) {
+            let mut bond_port_conf = OvsBridgeBondPortConfig::default();
+            bond_port_conf.name.clone_from(&ovsdb_iface.name);
+            bond_port_confs.push(bond_port_conf);
+        }
+    }
+    bond_port_confs
+        .sort_unstable_by(|a, b| a.name.as_str().cmp(b.name.as_str()));
+    if let Some(Value::String(bond_mode)) = ovsdb_port.options.get("bond_mode")
+    {
+        match bond_mode.as_str() {
+            "active-backup" => {
+                bond_conf.mode = Some(OvsBridgeBondMode::ActiveBackup);
+            }
+            "balance-slb" => {
+                bond_conf.mode = Some(OvsBridgeBondMode::BalanceSlb);
+            }
+            "balance-tcp" => {
+                bond_conf.mode = Some(OvsBridgeBondMode::BalanceTcp);
+            }
+            v => {
+                log::warn!("Unknown OVS bond mode {v}");
+            }
+        }
+    }
+
+    if bond_conf.mode.is_none()
+        && let Some(Value::String(lacp)) = ovsdb_port.options.get("lacp")
+        && lacp.as_str() == "active"
+    {
+        bond_conf.mode = Some(OvsBridgeBondMode::Lacp);
+    }
+
+    if let Some(Value::Number(v)) = ovsdb_port.options.get("bond_updelay")
+        && let Some(v) = v.as_u64()
+    {
+        bond_conf.bond_updelay = if v == 0 { None } else { Some(v as u32) };
+    }
+    if let Some(Value::Number(v)) = ovsdb_port.options.get("bond_downdelay")
+        && let Some(v) = v.as_u64()
+    {
+        bond_conf.bond_downdelay = if v == 0 { None } else { Some(v as u32) };
+    }
+    bond_conf.ovsdb = parse_ovs_port_db_conf(ovsdb_port);
+    bond_conf.ports = Some(bond_port_confs);
+    bond_conf
+}
+
+fn parse_ovs_db_conf(
+    external_ids: &HashMap<String, String>,
+    other_config: &HashMap<String, String>,
+) -> OvsDbIfaceConfig {
+    let mut ret = OvsDbIfaceConfig::default();
+    ret.external_ids = Some(convert_map(external_ids));
+    ret.other_config = Some(convert_map(other_config));
+    ret
+}
+
+fn parse_ovs_iface_db_conf(
+    ovsdb_iface: &OvsDbEntry,
+) -> Option<OvsDbIfaceConfig> {
+    if ovsdb_iface.external_ids.is_empty()
+        && ovsdb_iface.other_config.is_empty()
+    {
+        None
+    } else {
+        Some(parse_ovs_db_conf(
+            &ovsdb_iface.external_ids,
+            &ovsdb_iface.other_config,
+        ))
+    }
+}
+
+fn parse_ovs_port_db_conf(ovsdb_port: &OvsDbEntry) -> Option<OvsDbIfaceConfig> {
+    if ovsdb_port.external_ids.is_empty() && ovsdb_port.other_config.is_empty()
+    {
+        None
+    } else {
+        Some(parse_ovs_db_conf(
+            &ovsdb_port.external_ids,
+            &ovsdb_port.other_config,
+        ))
+    }
+}
+
+fn convert_map(
+    data: &HashMap<String, String>,
+) -> HashMap<String, Option<String>> {
+    data.iter()
+        .map(|(k, v)| (k.to_string(), Some(v.to_string())))
+        .collect()
+}
+
+fn parse_ovs_vlan_conf(
+    ovsdb_port: &OvsDbEntry,
+) -> Option<BridgeVlanConfig> {
+    if let Some(Value::String(mode)) = ovsdb_port.options.get("vlan_mode") {
+        let mut ret = BridgeVlanConfig::default();
+        let mode = match mode.as_str() {
+            "access" => BridgeVlanMode::Access,
+            "trunk" => BridgeVlanMode::Trunk,
+            _ => {
+                log::warn!("Unknown OVS VLAN mode {mode}");
+                return None;
+            }
+        };
+        ret.mode = Some(mode);
+        if let Some(Value::Number(vlan_id)) = ovsdb_port.options.get("tag") {
+            ret.tag = vlan_id.as_u64().map(|t| t as u16);
+            if mode == BridgeVlanMode::Trunk {
+                ret.enable_native = Some(true);
+            }
+        }
+        if ret.tag.is_none() {
+            ret.tag = Some(0);
+        }
+        if mode == BridgeVlanMode::Trunk {
+            if let Some(Value::Array(trunk_tags)) =
+                ovsdb_port.options.get("trunks")
+            {
+                if let Some(Value::Array(trunk_tags)) = trunk_tags.get(1) {
+                    ret.trunk_tags = Some(compress_vlan_trunk_tags(trunk_tags));
+                }
+            } else if let Some(Value::Number(trunk_tag)) =
+                ovsdb_port.options.get("trunks")
+                && let Some(tag) = trunk_tag.as_u64()
+            {
+                ret.trunk_tags =
+                    Some(vec![BridgeVlanTrunkTag::Id(tag as u16)]);
+            }
+        }
+        Some(ret)
+    } else {
+        None
+    }
+}
+
+fn compress_vlan_trunk_tags(tags: &[Value]) -> Vec<BridgeVlanTrunkTag> {
+    let mut ranges: Vec<BridgeVlanRange> = Vec::new();
+    for tag in tags {
+        if let Value::Number(tag) = tag {
+            let tag = if let Some(tag) = tag.as_u64() {
+                tag as u16
+            } else {
+                continue;
+            };
+            let mut found_match = false;
+            for exist_range in &mut ranges {
+                if tag == exist_range.min - 1 {
+                    exist_range.min -= 1;
+                    found_match = true;
+                    break;
+                }
+                if tag == exist_range.max + 1 {
+                    exist_range.max += 1;
+                    found_match = true;
+                    break;
+                }
+            }
+            if !found_match {
+                let mut range = BridgeVlanRange::default();
+                range.min = tag;
+                range.max = tag;
+                ranges.push(range);
+            }
+        }
+    }
+
+    let mut ret = Vec::new();
+    for range in ranges {
+        if range.min == range.max {
+            ret.push(BridgeVlanTrunkTag::Id(range.min));
+        } else {
+            ret.push(BridgeVlanTrunkTag::IdRange(range));
+        }
+    }
+
+    ret
+}
+
+fn parse_ovs_patch_conf(ovsdb_iface: &OvsDbEntry) -> Option<OvsPatchConfig> {
+    if let Some(Value::Array(v)) = ovsdb_iface.options.get("options") {
+        let options = super::db::parse_str_map(v);
+        if let Some(peer) = options.get("peer") {
+            let mut conf = OvsPatchConfig::default();
+            conf.peer.clone_from(peer);
+            return Some(conf);
+        }
+    }
+    None
+}
+
+fn parse_ovs_iface_dpdk_conf(
+    ovsdb_iface: &OvsDbEntry,
+) -> Option<OvsDpdkConfig> {
+    if let Some(Value::Array(v)) = ovsdb_iface.options.get("options") {
+        let options = super::db::parse_str_map(v);
+        if let Some(devargs) = options.get("dpdk-devargs") {
+            let mut conf = OvsDpdkConfig::default();
+            conf.devargs.clone_from(devargs);
+            if let Some(n_rxq) = options.get("n_rxq")
+                && let Ok(i) = n_rxq.parse::<u32>()
+            {
+                conf.rx_queue = Some(i);
+            }
+            if let Some(n_rxq_desc) = options.get("n_rxq_desc")
+                && let Ok(i) = n_rxq_desc.parse::<u32>()
+            {
+                conf.n_rxq_desc = Some(i);
+            }
+            if let Some(n_txq_desc) = options.get("n_txq_desc")
+                && let Ok(i) = n_txq_desc.parse::<u32>()
+            {
+                conf.n_txq_desc = Some(i);
+            }
+            if let Some(lsc_interrupt) = options.get("dpdk-lsc-interrupt") {
+                conf.lsc_interrupt = match lsc_interrupt.as_str() {
+                    "true" => Some(true),
+                    "false" => Some(false),
+                    _ => None,
+                };
+            }
+            return Some(conf);
+        }
+    }
+    None
+}
+
+fn get_dpdk_mtu(ovsdb_iface: &OvsDbEntry) -> Option<u64> {
+    if let Some(Value::Number(v)) = ovsdb_iface.options.get("mtu") {
+        v.as_u64()
+    } else {
+        None
+    }
 }
