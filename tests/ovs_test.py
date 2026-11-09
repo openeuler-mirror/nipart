@@ -201,6 +201,64 @@ def test_ovs_bridge_apply_and_remove():
     ), f"Timed out waiting for {TEST_APPLY_BR} to be removed"
 
 
+def test_ovs_bond_apply():
+    br = "br4"
+    bond = "bond0"
+    port_a = "ovs2"
+    port_b = "ovs3"
+    desired_state = load_yaml(f"""---
+        interfaces:
+          - name: {br}
+            type: ovs-bridge
+            state: up
+            bridge:
+              port:
+                - name: {br}
+                - name: {bond}
+                  link-aggregation:
+                    mode: balance-slb
+                    bond-updelay: 100
+                    port:
+                      - name: {port_a}
+                      - name: {port_b}
+          - name: {port_a}
+            type: ovs-interface
+            state: up
+            controller: {br}
+          - name: {port_b}
+            type: ovs-interface
+            state: up
+            controller: {br}
+        """)
+    absent_state = load_yaml(f"""---
+        interfaces:
+          - name: {br}
+            type: ovs-bridge
+            state: absent
+          - name: {port_a}
+            type: ovs-interface
+            state: absent
+          - name: {port_b}
+            type: ovs-interface
+            state: absent
+        """)
+    try:
+        nipart.apply(desired_state)
+        br_ifaces = [
+            i for i in _get_ifaces_by_name(br) if i.get("type") == "ovs-bridge"
+        ]
+        assert br_ifaces
+        ports = {p["name"]: p for p in br_ifaces[0]["bridge"]["port"]}
+        assert bond in ports
+        bond_conf = ports[bond]["link-aggregation"]
+        assert bond_conf["mode"] == "balance-slb"
+        assert bond_conf["bond-updelay"] == 100
+        bond_ports = {p["name"] for p in bond_conf["port"]}
+        assert bond_ports == {port_a, port_b}
+    finally:
+        nipart.apply(absent_state)
+
+
 def test_ovs_patch_port_apply():
     br_a = "br2"
     br_b = "br3"
