@@ -143,6 +143,7 @@ impl InterfaceType {
                 | InterfaceType::Loopback
                 | InterfaceType::Dummy
                 | InterfaceType::Vlan
+                | InterfaceType::IpVlan
                 | InterfaceType::Vrf
                 | InterfaceType::Vxlan
                 | InterfaceType::WifiPhy

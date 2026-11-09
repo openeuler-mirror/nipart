@@ -487,6 +487,24 @@ fn get_link_info(iface: &Interface) -> String {
                 String::new()
             }
         }
+        Interface::IpVlan(ipvlan) => {
+            if let Some(conf) = ipvlan.ipvlan.as_ref() {
+                let mut ret = format!(
+                    "parent {} mode {}",
+                    conf.base_iface.as_deref().unwrap_or_default(),
+                    conf.mode.unwrap_or_default()
+                );
+                if conf.private == Some(true) {
+                    ret.push_str(" private");
+                }
+                if conf.vepa == Some(true) {
+                    ret.push_str(" vepa");
+                }
+                ret
+            } else {
+                String::new()
+            }
+        }
         Interface::Vxlan(vxlan) => {
             if let Some(conf) = vxlan.vxlan.as_ref() {
                 format!(

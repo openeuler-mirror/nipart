@@ -13,6 +13,7 @@ use super::{
     LinkIndexMap,
     bond::parse_bond,
     bridge::{self, BridgeVlanEntry, parse_bridge},
+    ipvlan::parse_ipvlan,
     macsec::parse_macsec,
     vlan::parse_vlan,
     vrf::parse_vrf,
@@ -20,9 +21,9 @@ use super::{
 };
 use crate::{
     BaseInterface, BondConfig, BondPortConfig, EthernetConfig,
-    InterfaceLinkState, InterfaceState, InterfaceType, LinuxBridgeConfig,
-    LinuxBridgePortConfig, MacSecConfig, VethConfig, VlanConfig, VrfConfig,
-    VxlanConfig, WifiConfig, WireguardConfig,
+    InterfaceLinkState, InterfaceState, InterfaceType, IpVlanConfig,
+    LinuxBridgeConfig, LinuxBridgePortConfig, MacSecConfig, VethConfig,
+    VlanConfig, VrfConfig, VxlanConfig, WifiConfig, WireguardConfig,
     netlink::{mac::format_mac_address, sysfs},
 };
 
@@ -47,6 +48,8 @@ pub(crate) struct LinkIface {
     pub(crate) controller_type: Option<InfoPortKind>,
     pub(crate) veth_peer_index: Option<u32>,
     pub(crate) vlan_base_index: Option<u32>,
+    pub(crate) ipvlan: Option<IpVlanConfig>,
+    pub(crate) ipvlan_base_index: Option<u32>,
     pub(crate) vxlan_base_index: Option<u32>,
     pub(crate) macsec_base_index: Option<u32>,
     pub(crate) link_netnsid: Option<i32>,
@@ -168,6 +171,7 @@ pub(crate) fn parse_link(
             LinkAttribute::Link(index) => match iface_type {
                 InterfaceType::Veth => ret.veth_peer_index = Some(*index),
                 InterfaceType::Vlan => ret.vlan_base_index = Some(*index),
+                InterfaceType::IpVlan => ret.ipvlan_base_index = Some(*index),
                 InterfaceType::Vxlan => ret.vxlan_base_index = Some(*index),
                 InterfaceType::MacSec => ret.macsec_base_index = Some(*index),
                 _ => (),
@@ -227,6 +231,9 @@ pub(crate) fn parse_link(
         match ret.base.iface_type {
             InterfaceType::Vlan => {
                 ret.vlan = parse_vlan(data);
+            }
+            InterfaceType::IpVlan => {
+                ret.ipvlan = parse_ipvlan(data);
             }
             InterfaceType::Vrf => {
                 ret.vrf = parse_vrf(data);
