@@ -20,11 +20,19 @@ use crate::{
 pub struct OvsInterface {
     #[serde(flatten)]
     pub base: BaseInterface,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub patch: Option<OvsPatchConfig>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dpdk: Option<OvsDpdkConfig>,
 }
 
 impl OvsInterface {
     pub fn new(base: BaseInterface) -> Self {
-        Self { base }
+        Self {
+            base,
+            patch: None,
+            dpdk: None,
+        }
     }
 
     pub(crate) fn new_with_name_and_ctrl(name: &str, ctrl_name: &str) -> Self {
@@ -35,7 +43,11 @@ impl OvsInterface {
             controller_type: Some(InterfaceType::OvsBridge),
             ..Default::default()
         };
-        Self { base }
+        Self::new(base)
+    }
+
+    pub(crate) fn is_ovs_patch_port(&self) -> bool {
+        self.patch.is_some()
     }
 }
 
@@ -46,6 +58,8 @@ impl Default for OvsInterface {
                 iface_type: InterfaceType::OvsInterface,
                 ..Default::default()
             },
+            patch: None,
+            dpdk: None,
         }
     }
 }
@@ -75,4 +89,57 @@ impl NipartInterface for OvsInterface {
     ) -> Result<(), NipartError> {
         Ok(())
     }
+}
+
+#[derive(
+    Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, JsonDisplay,
+)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct OvsPatchConfig {
+    pub peer: String,
+}
+
+#[derive(
+    Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, JsonDisplay,
+)]
+#[serde(deny_unknown_fields)]
+#[non_exhaustive]
+pub struct OvsDpdkConfig {
+    pub devargs: String,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "crate::deserializer::option_u32_or_string",
+        alias = "n_rxq",
+        rename = "rx-queue"
+    )]
+    /// Deserialize and serialize from/to `rx-queue`. You may also use
+    /// OVS terminology `n_rxq` for this property.
+    pub rx_queue: Option<u32>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "crate::deserializer::option_u32_or_string"
+    )]
+    /// Specifies the rx queue size (number rx descriptors) for dpdk ports.
+    /// Must be power of 2 in the range of 1 to 4096.
+    pub n_rxq_desc: Option<u32>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "crate::deserializer::option_u32_or_string"
+    )]
+    /// Specifies the tx queue size (number tx descriptors) for dpdk ports.
+    /// Must be power of 2 in the range of 1 to 4096.
+    pub n_txq_desc: Option<u32>,
+    #[serde(
+        skip_serializing_if = "Option::is_none",
+        default,
+        deserialize_with = "crate::deserializer::option_bool_or_string",
+        rename = "lsc-interrupt",
+        alias = "dpdk-lsc-interrupt"
+    )]
+    /// Configures the Link State Change (LSC) detection mode for dpdk ports.
+    pub lsc_interrupt: Option<bool>,
 }
