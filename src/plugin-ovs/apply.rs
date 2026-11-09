@@ -247,7 +247,10 @@ fn apply_ovs_port(
             apply_db_conf(vs, "Port", port_name, db_conf);
         }
     } else {
-        vs.cmd(&["--may-exist", "add-port", bridge_name, port_name]);
+        // The bridge local port already exists and cannot be added again.
+        if port_name != bridge_name {
+            vs.cmd(&["--may-exist", "add-port", bridge_name, port_name]);
+        }
         if let Some(ovs_iface) = ovs_ifaces.get(port_name) {
             apply_ovs_iface(vs, ovs_iface)?;
         }
