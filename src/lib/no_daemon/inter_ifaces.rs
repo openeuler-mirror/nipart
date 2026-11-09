@@ -68,6 +68,9 @@ async fn delete_ifaces_before_apply(
         .values()
         .filter_map(|m| m.for_apply.as_ref())
         .filter(|i| i.is_absent())
+        .filter(|i| {
+            NipartNoDaemon::supported_iface_types().contains(i.iface_type())
+        })
     {
         if for_apply.kernel_iface_name().is_empty() {
             return Err(NipartError::new(
@@ -192,7 +195,10 @@ async fn apply_ifaces_link_changes(
             continue;
         }
 
-        if apply_iface.iface_type().is_userspace() {
+        if apply_iface.iface_type().is_userspace()
+            || !NipartNoDaemon::supported_iface_types()
+                .contains(apply_iface.iface_type())
+        {
             continue;
         }
 
