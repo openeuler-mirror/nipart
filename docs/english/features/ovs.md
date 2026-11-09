@@ -114,8 +114,10 @@ value, while setting a key to `null` removes it.
 ## Applying configuration
 
 OVS bridge, port, bond, VLAN, patch/DPDK interface and OVSDB settings are
-applied through `ovs-vsctl`, which must be available in `PATH`. Ports are
-reconciled to the desired list when `bridge.port` is defined; omitting
-`bridge.port` leaves the current ports untouched. Kernel settings of system
-ports (for example an ethernet or Linux bond used as an OVS port) are applied
-by the plugin owning that interface type.
+applied as a single OVSDB JSON-RPC transaction, so either the whole desired
+state is committed or none of it is. Like NetworkManager, removed bridges,
+ports and interfaces are detached from their parent sets and garbage-collected
+by OVSDB. Ports are reconciled to the desired list when `bridge.port` is
+defined; omitting `bridge.port` leaves the current ports untouched. Kernel
+settings of system ports (for example an ethernet or Linux bond used as an OVS
+port) are applied by the plugin owning that interface type.

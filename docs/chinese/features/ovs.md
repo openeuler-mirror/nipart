@@ -111,7 +111,9 @@ OVS 网桥由 `ovs-bridge` 接口本身、网桥内部接口的 `ovs-interface`�
 
 ## 应用配置
 
-OVS 网桥、端口、bond、VLAN、patch/DPDK 接口及 OVSDB 设置通过
-`ovs-vsctl` 应用，该命令必须在 `PATH` 中可用。定义 `bridge.port` 时端口会
-与期望列表对齐；省略 `bridge.port` 则保持当前端口不变。系统端口（例如作为
-OVS 端口的 ethernet 或 Linux bond）的内核设置由拥有该接口类型的插件应用。
+OVS 网桥、端口、bond、VLAN、patch/DPDK 接口及 OVSDB 设置通过单个 OVSDB
+JSON-RPC 事务应用，因此期望状态要么全部提交，要么完全不生效。与
+NetworkManager 类似，删除网桥、端口或接口时只将其从父级集合中移除，再由
+OVSDB 垃圾回收清理。定义 `bridge.port` 时端口会与期望列表对齐；省略
+`bridge.port` 则保持当前端口不变。系统端口（例如作为 OVS 端口的 ethernet
+或 Linux bond）的内核设置由拥有该接口类型的插件应用。
