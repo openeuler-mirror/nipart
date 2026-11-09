@@ -47,9 +47,14 @@ impl NipartDaemonPlugin {
         opt: &NipartApplyOption,
     ) -> Result<(), NipartError> {
         let mut new_state = NetworkState::new();
-        // Include only interfaces supported by plugin
+        new_state.ovsdb = apply_state.ovsdb.clone();
+        // Include only interfaces supported by plugin. Interfaces carrying
+        // OVS database settings are included so the OVS plugin can apply them
+        // even when the interface type is owned by another plugin.
         for iface in apply_state.ifaces.iter() {
-            if self.plugin_info.iface_types.contains(iface.iface_type()) {
+            if self.plugin_info.iface_types.contains(iface.iface_type())
+                || iface.base_iface().ovsdb.is_some()
+            {
                 new_state.ifaces.push(iface.clone());
             }
         }
