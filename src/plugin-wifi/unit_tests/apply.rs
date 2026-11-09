@@ -31,6 +31,39 @@ fn has_wifi_ssid_up_request_requires_ssid() {
     ))]));
 }
 
+#[test]
+fn ip_only_wifi_phy_apply_is_dropped_as_noop() {
+    // The daemon's link-up re-apply carries the wifi-phy without a wifi
+    // section: it must not reach the worker (where it would cancel the
+    // in-flight shuli handshake).
+    let mut wifi_phy = WifiPhyInterface::default();
+    wifi_phy.base =
+        BaseInterface::new("wlan0".to_string(), InterfaceType::WifiPhy);
+    wifi_phy.base.state = InterfaceState::Up;
+    let ip_only = Interface::WifiPhy(Box::new(wifi_phy.clone()));
+    assert!(!apply_changes_wifi(&[ip_only], false));
+
+    // A real wifi config changes something.
+    wifi_phy.wifi = Some(WifiConfig {
+        ssid: "SweatHome5G".to_string(),
+        ..Default::default()
+    });
+    assert!(apply_changes_wifi(
+        &[Interface::WifiPhy(Box::new(wifi_phy.clone()))],
+        false
+    ));
+
+    // Removing / disconnecting the phy is work even without a wifi
+    // section, and a forced apply always runs.
+    wifi_phy.wifi = None;
+    wifi_phy.base.state = InterfaceState::Down;
+    assert!(apply_changes_wifi(
+        &[Interface::WifiPhy(Box::new(wifi_phy))],
+        false
+    ));
+    assert!(apply_changes_wifi(&[], true));
+}
+
 fn wifi_errors() -> Arc<Mutex<HashMap<String, WifiConnectError>>> {
     Arc::new(Mutex::new(HashMap::new()))
 }
