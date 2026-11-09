@@ -241,6 +241,7 @@ impl NetworkState {
         self.ifaces.merge(&new_state.ifaces)?;
         self.wait_online =
             new_state.wait_online.clone().or(self.wait_online.clone());
+        self.ovsdb = new_state.ovsdb.clone().or(self.ovsdb.clone());
         Ok(())
     }
 }
