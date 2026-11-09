@@ -65,6 +65,7 @@ impl OvsBridgeInterface {
         Self { base, bridge }
     }
 
+    #[allow(dead_code)]
     pub(crate) fn port_confs(&self) -> Vec<&OvsBridgePortConfig> {
         self.bridge
             .as_ref()
@@ -216,7 +217,7 @@ pub struct OvsBridgeOptions {
 pub type OvsBridgeStpOptions = LinuxBridgeStpOptions;
 
 impl OvsBridgeStpOptions {
-    pub(crate) fn new_enabled(enabled: bool) -> Self {
+    pub fn new_enabled(enabled: bool) -> Self {
         Self {
             enabled: Some(enabled),
             ..Default::default()
