@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     AltNameEntry, ErrorKind, InterfaceAutoConnect, InterfaceIdentifier,
     InterfaceIpv4, InterfaceIpv6, InterfaceLinkState, InterfaceState,
-    InterfaceType, JsonDisplay, NipartError,
+    InterfaceType, JsonDisplay, NipartError, OvsDbIfaceConfig,
 };
 
 #[derive(
@@ -116,6 +116,10 @@ pub struct BaseInterface {
     /// bond is not allowed to hold IP information).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ipv6: Option<InterfaceIpv6>,
+    /// OpenvSwitch database settings for this interface. Only applicable to
+    /// OVS interfaces, ports and bridges.
+    #[serde(skip_serializing_if = "Option::is_none", rename = "ovs-db")]
+    pub ovsdb: Option<OvsDbIfaceConfig>,
 }
 
 impl BaseInterface {
