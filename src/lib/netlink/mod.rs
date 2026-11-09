@@ -40,9 +40,9 @@ pub(crate) fn map_rtnetlink_error(
 }
 
 #[allow(dead_code)]
-pub(crate) fn map_netlink_proto_error<T: std::fmt::Debug>(
+pub(crate) fn map_netlink_proto_error(
     context: &str,
-    error: rtnetlink::proto::Error<T>,
+    error: rtnetlink::proto::NetlinkProtoError,
 ) -> NipartError {
     NipartError::new(ErrorKind::Bug, format!("{context}: {error}"))
 }
@@ -86,9 +86,7 @@ mod tests {
     fn test_map_netlink_proto_error() {
         let error = map_netlink_proto_error(
             "Failed to receive route",
-            rtnetlink::proto::Error::<
-                rtnetlink::packet_route::RouteNetlinkMessage,
-            >::ConnectionClosed,
+            rtnetlink::proto::NetlinkProtoError::ConnectionClosed,
         );
         assert_eq!(error.kind(), ErrorKind::Bug);
         assert!(error.msg().contains("Failed to receive route"));
