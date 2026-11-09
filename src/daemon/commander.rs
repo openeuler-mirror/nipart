@@ -538,6 +538,7 @@ fn gen_non_nic_state(
                 .collect(),
         );
     }
+    ret.ovsdb.clone_from(&saved_state.ovsdb);
     ret
 }
 
