@@ -437,3 +437,99 @@ fn list_ports(bridge_name: &str) -> Result<Vec<String>, NipartError> {
         Ok(Vec::new())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use nipart::{BridgeVlanMode, BridgeVlanRange};
+
+    use super::*;
+
+    #[test]
+    fn test_expand_trunk_tags() {
+        let mut range = BridgeVlanRange::default();
+        range.min = 10;
+        range.max = 12;
+        let tags = vec![
+            BridgeVlanTrunkTag::Id(3),
+            BridgeVlanTrunkTag::Id(1),
+            BridgeVlanTrunkTag::IdRange(range),
+        ];
+        assert_eq!(expand_trunk_tags(&tags), vec!["1", "3", "10", "11", "12"]);
+    }
+
+    #[test]
+    fn test_apply_db_conf_sets_and_removes_keys() {
+        let mut db_conf = OvsDbIfaceConfig::default();
+        db_conf.external_ids = Some(HashMap::from([(
+            "owner".to_string(),
+            Some("nipart".to_string()),
+        )]));
+        let mut vs = OvsVsctl::default();
+        apply_db_conf(&mut vs, "Bridge", "br0", &db_conf);
+        assert_eq!(
+            vs.args,
+            vec![
+                "remove",
+                "Bridge",
+                "br0",
+                "external_ids",
+                "owner",
+                "--",
+                "set",
+                "Bridge",
+                "br0",
+                "external_ids:owner=nipart",
+            ]
+        );
+    }
+
+    #[test]
+    fn test_apply_db_conf_empty_map_clears_column() {
+        let mut db_conf = OvsDbIfaceConfig::default();
+        db_conf.other_config = Some(HashMap::new());
+        let mut vs = OvsVsctl::default();
+        apply_db_conf(&mut vs, "Port", "eth1", &db_conf);
+        assert_eq!(vs.args, vec!["clear", "Port", "eth1", "other_config"]);
+    }
+
+    #[test]
+    fn test_apply_port_sets_access_vlan() {
+        let mut vlan = BridgeVlanConfig::default();
+        vlan.mode = Some(BridgeVlanMode::Access);
+        vlan.tag = Some(7);
+        let mut vs = OvsVsctl::default();
+        apply_port_sets(&mut vs, "eth1", Vec::new(), &Some(vlan));
+        assert_eq!(
+            vs.args,
+            vec!["set", "Port", "eth1", "vlan_mode=access", "tag=7"]
+        );
+    }
+
+    #[test]
+    fn test_apply_port_sets_trunk_vlan() {
+        let mut range = BridgeVlanRange::default();
+        range.min = 10;
+        range.max = 12;
+        let mut vlan = BridgeVlanConfig::default();
+        vlan.mode = Some(BridgeVlanMode::Trunk);
+        vlan.tag = Some(5);
+        vlan.enable_native = Some(true);
+        vlan.trunk_tags = Some(vec![
+            BridgeVlanTrunkTag::Id(1),
+            BridgeVlanTrunkTag::IdRange(range),
+        ]);
+        let mut vs = OvsVsctl::default();
+        apply_port_sets(&mut vs, "eth1", Vec::new(), &Some(vlan));
+        assert_eq!(
+            vs.args,
+            vec![
+                "set",
+                "Port",
+                "eth1",
+                "vlan_mode=trunk",
+                "tag=5",
+                "trunks=1,10,11,12",
+            ]
+        );
+    }
+}
