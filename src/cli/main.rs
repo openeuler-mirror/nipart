@@ -36,6 +36,11 @@ async fn main() -> Result<(), CliError> {
     let mut cli_cmd = clap::Command::new("npt")
         .about("nipart CLI")
         .arg(
+            clap::Arg::new("IFNAME_OR_PROFILE")
+                .index(1)
+                .help("Show brief info of specific interface or profile only"),
+        )
+        .arg(
             clap::Arg::new("quiet")
                 .short('q')
                 .action(clap::ArgAction::SetTrue)
@@ -136,6 +141,12 @@ async fn call_subcommand(matches: &clap::ArgMatches) -> Result<(), CliError> {
         CommandWaitOnline::handle().await?;
         Ok(())
     } else {
-        brief::handle(false, None).await
+        brief::handle(
+            false,
+            matches
+                .get_one::<String>("IFNAME_OR_PROFILE")
+                .map(String::as_str),
+        )
+        .await
     }
 }

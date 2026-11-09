@@ -256,6 +256,7 @@ def test_npt_default_shows_configured_ifaces():
         assert f"{TEST_DUMMY}: state" in out, out
         assert "link dummy" in out, out
         for cmd in (
+            [CLI_PATH, TEST_DUMMY],
             [CLI_PATH, "brief", TEST_DUMMY],
             [CLI_PATH, "b", TEST_DUMMY],
         ):
@@ -263,11 +264,13 @@ def test_npt_default_shows_configured_ifaces():
             assert rc == 0, f"npt brief failed:\n{out}\n{err}"
             assert f"{TEST_DUMMY}: state" in out, out
             assert "link dummy" in out, out
-        rc, out, err = exec_cmd(
-            [CLI_PATH, "brief", "no-such-profile"], check=False
-        )
-        assert rc != 0, "npt brief should fail for a missing profile"
-        assert "not found" in err, err
+        for cmd in (
+            [CLI_PATH, "brief", "no-such-profile"],
+            [CLI_PATH, "no-such-profile"],
+        ):
+            rc, out, err = exec_cmd(cmd, check=False)
+            assert rc != 0, "npt brief should fail for a missing profile"
+            assert "not found" in err, err
     finally:
         nipart.apply(load_yaml(f"""---
             interfaces:

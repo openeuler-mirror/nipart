@@ -104,6 +104,7 @@ TODO: Upload to COPR
 # Show npc-style brief info of configured interfaces
 sudo npt
 # Show brief info of a specific configured interface or profile
+sudo npt <interface_or_profile>
 sudo npt brief <interface_or_profile>
 # Show brief info of all running interfaces
 sudo npt brief --running
