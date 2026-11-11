@@ -21,10 +21,6 @@ use super::{
 
 pub(crate) static DAEMON_IS_ONLINE: SetOnce<()> = SetOnce::const_new();
 const DAEMON_PID_FILE: &str = "/var/run/nipart/nipart.pid";
-/// How often the daemon checks DHCP learned nameservers for the DNS cache
-/// `auto-dns` upstream.
-const DNS_AUTO_REFRESH_INTERVAL: std::time::Duration =
-    std::time::Duration::from_secs(5);
 
 #[derive(Debug, Clone)]
 pub(crate) enum NipartManagerCmd {
@@ -60,7 +56,6 @@ pub(crate) struct NipartDaemon {
     pid_file: String,
     sigterm: Signal,
     sigint: Signal,
-    dns_auto_timer: tokio::time::Interval,
     last_auto_dns: AutoDnsSnapshot,
     resume_monitor: NipartResumeMonitor,
     /// Signalled once the initial boot link-event batch has been applied.
@@ -171,7 +166,6 @@ impl NipartDaemon {
             pid_file: DAEMON_PID_FILE.to_string(),
             sigterm,
             sigint,
-            dns_auto_timer: tokio::time::interval(DNS_AUTO_REFRESH_INTERVAL),
             last_auto_dns: AutoDnsSnapshot::default(),
             resume_monitor: NipartResumeMonitor::new(),
             boot_applied,
@@ -198,9 +192,6 @@ impl NipartDaemon {
                     log::info!("Received SIGINT, shutting down");
                     break;
                 },
-                _ = self.dns_auto_timer.tick() => {
-                    self.refresh_auto_dns().await;
-                }
                 suspended = self.resume_monitor.wait_for_resume() => {
                     log::info!(
                         "System resumed after {} seconds of suspend",
@@ -217,6 +208,10 @@ impl NipartDaemon {
 
     /// Refresh the resolver and DNS cache `auto-dns` information when the
     /// DHCP learned DNS data changed.
+    ///
+    /// This is event driven: the DHCP worker notifies the daemon after a
+    /// lease is applied (and the apply path re-reads the snapshot after
+    /// stopping a DHCP client), so no periodic polling is required.
     async fn refresh_auto_dns(&mut self) {
         let saved_state = match self.commander.conf_manager.query_state().await
         {

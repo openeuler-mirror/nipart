@@ -64,8 +64,8 @@ impl AutoDnsSnapshot {
 /// Build the effective auto-DNS snapshot.
 ///
 /// `merged` is the state being applied when available; it overrides the
-/// saved interface configuration. The periodic refresh passes `None` and
-/// relies on `saved_state`.
+/// saved interface configuration. The DHCP lease notification passes `None`
+/// and relies on `saved_state`.
 pub(crate) fn collect_auto_dns(
     dhcp_info: &HashMap<String, NipartDhcpDnsInfo>,
     saved_state: &NetworkState,
@@ -230,9 +230,9 @@ impl NipartCommander {
 
     /// Apply an auto-DNS snapshot using the saved resolver configuration.
     ///
-    /// Used by the periodic refresh and the DHCP lease notification: the
-    /// static DNS configuration is preserved while the dynamic entries of
-    /// `/etc/resolv.conf` and the cache upstreams are updated.
+    /// Used by the DHCP lease notification: the static DNS configuration is
+    /// preserved while the dynamic entries of `/etc/resolv.conf` and the
+    /// cache upstreams are updated.
     pub(crate) async fn apply_auto_dns_snapshot(
         &mut self,
         snapshot: &AutoDnsSnapshot,

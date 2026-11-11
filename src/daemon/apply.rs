@@ -775,7 +775,6 @@ impl NipartCommander {
 
         NipartNoDaemon::apply_merged_state(&mut merged_state_for_no_daemon)
             .await?;
-        self.apply_dns(merged_state).await?;
         self.plugin_manager
             .apply_network_state(&apply_state, &merged_state.option)
             .await?;
@@ -815,6 +814,11 @@ impl NipartCommander {
                 &mut self.plugin_manager,
             )
             .await?;
+
+        // Apply DNS after the DHCP config: stopping a DHCP client removes
+        // its learned DNS information, which this apply must reflect in
+        // `/etc/resolv.conf` and the cache `auto-dns` upstream.
+        self.apply_dns(merged_state).await?;
 
         let mut result: Result<(), NipartError> = Ok(());
         if !merged_state.option.no_verify {
