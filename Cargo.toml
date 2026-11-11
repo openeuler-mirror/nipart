@@ -33,7 +33,7 @@ futures-util = "0.3.11"
 futures-channel = "0.3.11"
 rand = "0.10"
 clap = { version = "4.5", features = [ "cargo"] }
-wl-nl80211 = "0.9.0"
+wl-nl80211 = { git = "https://github.com/rust-netlink/wl-nl80211.git" }
 nl-macsec = "0.2.2"
 shuli-wifi = { git = "https://github.com/cathay4t/shuli.git" }
 shuli-wired = { git = "https://github.com/cathay4t/shuli.git" }
@@ -60,11 +60,8 @@ version = "0.4.0"
 version = "0.3.1"
 
 [workspace.dependencies.rtnetlink]
-git = "https://github.com/rust-netlink/rtnetlink"
+version = "0.24.0"
 
 [workspace.dependencies.unicode-width]
 version = "0.2.2"
 
-[patch.crates-io]
-rtnetlink = { git = "https://github.com/rust-netlink/rtnetlink" }
-netlink-packet-route = { git = "https://github.com/rust-netlink/netlink-packet-route" }
