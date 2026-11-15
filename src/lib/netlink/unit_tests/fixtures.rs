@@ -20,13 +20,13 @@ pub(crate) fn link_message(
     flags: LinkFlags,
 ) -> LinkMessage {
     let mut message = LinkMessage::default();
-    message.header = LinkHeader {
-        interface_family: AddressFamily::Unspec,
-        index,
-        link_layer_type,
-        flags,
-        change_mask: LinkFlags::empty(),
-    };
+    let mut header = LinkHeader::default();
+    header.interface_family = AddressFamily::Unspec;
+    header.index = index;
+    header.link_layer_type = link_layer_type;
+    header.flags = flags;
+    header.change_mask = LinkFlags::empty();
+    message.header = header;
     message.attributes = vec![LinkAttribute::IfName(name.to_string())];
     message
 }
@@ -38,12 +38,11 @@ pub(crate) fn address_message(
     address: IpAddr,
 ) -> AddressMessage {
     let mut message = AddressMessage::default();
-    message.header = AddressHeader {
-        family,
-        prefix_len,
-        index,
-        ..Default::default()
-    };
+    let mut header = AddressHeader::default();
+    header.family = family;
+    header.prefix_len = prefix_len;
+    header.index = index;
+    message.header = header;
     message.attributes =
         vec![rtnetlink::packet_route::address::AddressAttribute::Address(
             address,
@@ -56,15 +55,14 @@ pub(crate) fn route_message(
     destination_prefix_length: u8,
 ) -> RouteMessage {
     let mut message = RouteMessage::default();
-    message.header = RouteHeader {
-        address_family: family,
-        destination_prefix_length,
-        table: RouteHeader::RT_TABLE_MAIN,
-        protocol: RouteProtocol::Boot,
-        scope: RouteScope::Universe,
-        kind: RouteType::Unicast,
-        ..Default::default()
-    };
+    let mut header = RouteHeader::default();
+    header.address_family = family;
+    header.destination_prefix_length = destination_prefix_length;
+    header.table = RouteHeader::RT_TABLE_MAIN;
+    header.protocol = RouteProtocol::Boot;
+    header.scope = RouteScope::Universe;
+    header.kind = RouteType::Unicast;
+    message.header = header;
     message
 }
 
@@ -73,12 +71,11 @@ pub(crate) fn rule_message(
     action: RuleAction,
 ) -> RuleMessage {
     let mut message = RuleMessage::default();
-    message.header = RuleHeader {
-        family,
-        action,
-        table: RouteHeader::RT_TABLE_MAIN,
-        ..Default::default()
-    };
+    let mut header = RuleHeader::default();
+    header.family = family;
+    header.action = action;
+    header.table = RouteHeader::RT_TABLE_MAIN;
+    message.header = header;
     message
 }
 
@@ -130,26 +127,26 @@ mod tests {
     };
 
     fn round_trip_link(message: &LinkMessage) -> LinkMessage {
-        let mut buffer = vec![0u8; message.buffer_len()];
-        message.emit(&mut buffer);
+        let mut buffer = Vec::new();
+        message.emit(&mut buffer).unwrap();
         LinkMessage::parse(&buffer).unwrap()
     }
 
     fn round_trip_address(message: &AddressMessage) -> AddressMessage {
-        let mut buffer = vec![0u8; message.buffer_len()];
-        message.emit(&mut buffer);
+        let mut buffer = Vec::new();
+        message.emit(&mut buffer).unwrap();
         AddressMessage::parse(&buffer).unwrap()
     }
 
     fn round_trip_route(message: &RouteMessage) -> RouteMessage {
-        let mut buffer = vec![0u8; message.buffer_len()];
-        message.emit(&mut buffer);
+        let mut buffer = Vec::new();
+        message.emit(&mut buffer).unwrap();
         RouteMessage::parse(&buffer).unwrap()
     }
 
     fn round_trip_rule(message: &RuleMessage) -> RuleMessage {
-        let mut buffer = vec![0u8; message.buffer_len()];
-        message.emit(&mut buffer);
+        let mut buffer = Vec::new();
+        message.emit(&mut buffer).unwrap();
         RuleMessage::parse(&buffer).unwrap()
     }
 

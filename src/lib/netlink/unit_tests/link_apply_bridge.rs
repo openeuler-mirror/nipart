@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use rtnetlink::packet_route::link::{
-    BridgeStpState, InfoBridge, InfoBridgePort, InfoData, InfoPortData,
-    VlanProtocol,
+    BridgeGroupFwdMask, BridgeStpState, InfoBridge, InfoBridgePort, InfoData,
+    InfoPortData, VlanProtocol,
 };
 
 use super::link_apply::{bridge_iface, info_data, port_data};
@@ -45,7 +45,9 @@ fn test_bridge_builder_converts_user_hz_options() {
     assert!(infos.contains(&InfoBridge::GroupAddr([
         0x01, 0x80, 0xC2, 0x00, 0x00, 0x05
     ])));
-    assert!(infos.contains(&InfoBridge::GroupFwdMask(248)));
+    assert!(infos.contains(&InfoBridge::GroupFwdMask(
+        BridgeGroupFwdMask::from_bits_retain(248)
+    )));
     assert!(infos.contains(&InfoBridge::AgeingTime(1000 * user_hz)));
     assert!(infos.contains(&InfoBridge::ForwardDelay(15 * user_hz)));
     assert!(infos.contains(&InfoBridge::HelloTime(2 * user_hz)));

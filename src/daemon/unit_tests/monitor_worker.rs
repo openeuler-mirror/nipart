@@ -7,11 +7,8 @@ use std::{
 
 use futures_channel::mpsc::unbounded;
 use nipart::{Interface, InterfaceLinkEvent, InterfaceType};
-use rtnetlink::{
-    packet_core::{Emitable, Parseable},
-    packet_route::link::{
-        LinkAttribute, LinkHeader, LinkLayerType, LinkMessage, WirelessEvent,
-    },
+use rtnetlink::packet_route::link::{
+    LinkAttribute, LinkHeader, LinkLayerType, LinkMessage, WirelessEvent,
 };
 
 use super::{
@@ -71,11 +68,9 @@ fn gen_wireless_link_msg(
     wifi_attr: WirelessEvent,
     with_other_attr: bool,
 ) -> LinkMessage {
-    let header = LinkHeader {
-        index: 2,
-        link_layer_type: LinkLayerType::Ether,
-        ..Default::default()
-    };
+    let mut header = LinkHeader::default();
+    header.index = 2;
+    header.link_layer_type = LinkLayerType::Ether;
     let mut attrs = vec![
         LinkAttribute::IfName("wlan0".to_string()),
         LinkAttribute::Wireless(wifi_attr),
@@ -85,10 +80,10 @@ fn gen_wireless_link_msg(
             0x02, 0x00, 0x00, 0x00, 0x00, 0x01,
         ]));
     }
-    let mut buf = vec![0; header.buffer_len() + attrs.as_slice().buffer_len()];
-    header.emit(&mut buf);
-    attrs.as_slice().emit(&mut buf[header.buffer_len()..]);
-    LinkMessage::parse(&buf).expect("Failed to parse link message")
+    let mut message = LinkMessage::default();
+    message.header = header;
+    message.attributes = attrs;
+    message
 }
 
 #[test]

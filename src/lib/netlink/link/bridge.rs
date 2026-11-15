@@ -5,7 +5,8 @@
 // (https://nmstate.io/) which are under license of Apache 2.0.
 
 use rtnetlink::packet_route::link::{
-    AfSpecBridge, BridgeMulticastRouterType as NlBridgeMulticastRouterType,
+    AfSpecBridge, BridgeGroupFwdMask,
+    BridgeMulticastRouterType as NlBridgeMulticastRouterType,
     BridgeStpState as NlBridgeStpState, BridgeVlanInfo, BridgeVlanInfoFlags,
     InfoBridge, InfoBridgePort, InfoData, VlanProtocol as NlVlanProtocol,
 };
@@ -52,7 +53,7 @@ pub(crate) fn parse_bridge(
                 bridge.vlan_protocol = Some(vlan_protocol_from_nl80211(*value))
             }
             InfoBridge::GroupFwdMask(value) => {
-                bridge.group_fwd_mask = Some(*value)
+                bridge.group_fwd_mask = Some(value.bits())
             }
             InfoBridge::GroupAddr(mac) => {
                 bridge.group_addr = format_mac_address(mac)
@@ -452,7 +453,8 @@ pub(crate) fn bridge_link_builder(
             builder = builder.group_address(mac);
         }
         if let Some(value) = opts.group_fwd_mask.or(opts.group_forward_mask) {
-            builder = builder.group_fwd_mask(value);
+            builder = builder
+                .group_fwd_mask(BridgeGroupFwdMask::from_bits_retain(value));
         }
         if let Some(value) = opts.hash_max {
             builder = builder.mcast_hash_max(value);

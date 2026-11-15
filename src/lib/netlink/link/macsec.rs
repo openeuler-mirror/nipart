@@ -93,10 +93,10 @@ pub(crate) fn parse_macsec(data: &InfoData) -> Option<MacSecConfig> {
             }
             InfoMacSec::Port(value) => port = Some(u32::from(*value)),
             InfoMacSec::Encrypt(value) => {
-                config.encrypt = Some(*value != 0);
+                config.encrypt = Some(*value);
             }
             InfoMacSec::IncSci(value) => {
-                config.send_sci = Some(*value != 0);
+                config.send_sci = Some(*value);
             }
             InfoMacSec::Validation(value) => {
                 config.validation = Some((*value).into());

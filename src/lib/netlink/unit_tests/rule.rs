@@ -17,12 +17,11 @@ use crate::{
 
 fn rule_message(family: AddressFamily, action: RuleAction) -> RuleMessage {
     let mut message = RuleMessage::default();
-    message.header = RuleHeader {
-        family,
-        action,
-        table: 100,
-        ..Default::default()
-    };
+    let mut header = RuleHeader::default();
+    header.family = family;
+    header.action = action;
+    header.table = 100;
+    message.header = header;
     message
 }
 
