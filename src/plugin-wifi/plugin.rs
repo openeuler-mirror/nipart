@@ -20,9 +20,8 @@ use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 use crate::{
     NipartWpaConn,
     apply::{
-        WifiClientState, WifiConnectError, WifiLiveState,
-        apply_changes_wifi, clear_applied_connect_errors,
-        latched_connect_error,
+        WifiClientState, WifiConnectError, WifiLiveState, apply_changes_wifi,
+        clear_applied_connect_errors, latched_connect_error,
     },
 };
 

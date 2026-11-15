@@ -234,10 +234,10 @@ fn test_gen_wifi_cfg_for_new_phy_matches_base_iface() {
         .collect();
     // The profile bound to this phy, the one with an empty base-iface and
     // the unbound one are in; the profile bound to another phy is out.
-    assert!(names.contains(&"Test-WIFI".to_string()));
-    assert!(names.contains(&"Empty-Base-WIFI".to_string()));
-    assert!(names.contains(&"Unbound-WIFI".to_string()));
-    assert!(!names.contains(&"Other-WIFI".to_string()));
+    assert!(names.iter().any(|name| name == "Test-WIFI"));
+    assert!(names.iter().any(|name| name == "Empty-Base-WIFI"));
+    assert!(names.iter().any(|name| name == "Unbound-WIFI"));
+    assert!(!names.iter().any(|name| name == "Other-WIFI"));
     assert_eq!(names.len(), 3);
 }
 

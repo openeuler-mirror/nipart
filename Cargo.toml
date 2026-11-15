@@ -22,7 +22,6 @@ rust-version = "1.96"
 
 [workspace.dependencies]
 nipart = { version = "0.1.0", path = "src/lib" }
-mudz = { git = "https://github.com/cathay4t/mudz.git" }
 serde = { version = "1.0.144", features = ["derive"] }
 env_logger = "0.11.0"
 log = "0.4.17"
@@ -33,8 +32,7 @@ futures-util = "0.3.11"
 futures-channel = "0.3.11"
 rand = "0.10"
 clap = { version = "4.5", features = [ "cargo"] }
-wl-nl80211 = "0.9.0"
-nl-macsec = "0.2.2"
+mudz = { git = "https://github.com/cathay4t/mudz.git" }
 shuli-wifi = { git = "https://github.com/cathay4t/shuli.git" }
 shuli-wired = { git = "https://github.com/cathay4t/shuli.git" }
 syn = { version = "3.0", default-features = false, features = [ "derive" ] }
@@ -54,17 +52,20 @@ version = "0.3.4"
 default-features = false
 
 [workspace.dependencies.ethtool]
-version = "0.4.0"
+git = "https://github.com/rust-netlink/ethtool.git"
 
 [workspace.dependencies.nl-wireguard]
-version = "0.3.1"
+git = "https://github.com/rust-netlink/nl-wireguard.git"
 
 [workspace.dependencies.rtnetlink]
-git = "https://github.com/rust-netlink/rtnetlink"
+git = "https://github.com/rust-netlink/rtnetlink.git"
+
+[workspace.dependencies.wl-nl80211]
+git = "https://github.com/rust-netlink/wl-nl80211.git"
+
+[workspace.dependencies.nl-macsec]
+git = "https://github.com/rust-netlink/nl-macsec.git"
 
 [workspace.dependencies.unicode-width]
 version = "0.2.2"
 
-[patch.crates-io]
-rtnetlink = { git = "https://github.com/rust-netlink/rtnetlink" }
-netlink-packet-route = { git = "https://github.com/rust-netlink/netlink-packet-route" }

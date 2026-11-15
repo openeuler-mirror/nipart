@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use rtnetlink::packet_route::link::{
-    AfSpecBridge, BridgeMulticastRouterType as NlMcastRouter, BridgeStpState,
-    BridgeVlanInfo, BridgeVlanInfoFlags, InfoBridge, InfoBridgePort, InfoData,
-    InfoKind, InfoPortData, InfoPortKind, LinkAttribute, LinkFlags, LinkInfo,
+    AfSpecBridge, BridgeGroupFwdMask,
+    BridgeMulticastRouterType as NlMcastRouter, BridgeStpState, BridgeVlanInfo,
+    BridgeVlanInfoFlags, InfoBridge, InfoBridgePort, InfoData, InfoKind,
+    InfoPortData, InfoPortKind, LinkAttribute, LinkFlags, LinkInfo,
     LinkLayerType, LinkMessage, VlanProtocol as NlVlanProtocol,
 };
 
@@ -57,7 +58,7 @@ fn test_parse_bridge_options_and_stp() {
             InfoBridge::AgeingTime(30000),
             InfoBridge::StpState(BridgeStpState::KernelStp),
             InfoBridge::Priority(32768),
-            InfoBridge::GroupFwdMask(0),
+            InfoBridge::GroupFwdMask(BridgeGroupFwdMask::empty()),
             InfoBridge::MulticastRouter(NlMcastRouter::TempQuery),
             InfoBridge::MulticastSnooping(true),
             InfoBridge::VlanFiltering(false),
@@ -105,14 +106,14 @@ fn test_parse_bridge_ports_and_vlans() {
         ])),
     ]));
     port.attributes.push(LinkAttribute::AfSpecBridge(vec![
-        AfSpecBridge::VlanInfo(BridgeVlanInfo {
-            flags: BridgeVlanInfoFlags::Pvid | BridgeVlanInfoFlags::Untagged,
-            vid: 100,
-        }),
-        AfSpecBridge::VlanInfo(BridgeVlanInfo {
-            flags: BridgeVlanInfoFlags::Untagged,
-            vid: 200,
-        }),
+        AfSpecBridge::VlanInfo(BridgeVlanInfo::new(
+            BridgeVlanInfoFlags::Pvid | BridgeVlanInfoFlags::Untagged,
+            100,
+        )),
+        AfSpecBridge::VlanInfo(BridgeVlanInfo::new(
+            BridgeVlanInfoFlags::Untagged,
+            200,
+        )),
     ]));
     let bridge = parse_bridge(&[
         bridge_message(
@@ -121,11 +122,10 @@ fn test_parse_bridge_ports_and_vlans() {
                 InfoBridge::VlanFiltering(true),
                 InfoBridge::VlanDefaultPvid(1),
             ],
-            vec![AfSpecBridge::VlanInfo(BridgeVlanInfo {
-                flags: BridgeVlanInfoFlags::Pvid
-                    | BridgeVlanInfoFlags::Untagged,
-                vid: 10,
-            })],
+            vec![AfSpecBridge::VlanInfo(BridgeVlanInfo::new(
+                BridgeVlanInfoFlags::Pvid | BridgeVlanInfoFlags::Untagged,
+                10,
+            ))],
         ),
         port,
     ]);
@@ -158,14 +158,14 @@ fn test_parse_bridge_vlan_range() {
             InfoBridge::VlanDefaultPvid(1),
         ],
         vec![
-            AfSpecBridge::VlanInfo(BridgeVlanInfo {
-                flags: BridgeVlanInfoFlags::RangeBegin,
-                vid: 100,
-            }),
-            AfSpecBridge::VlanInfo(BridgeVlanInfo {
-                flags: BridgeVlanInfoFlags::RangeEnd,
-                vid: 200,
-            }),
+            AfSpecBridge::VlanInfo(BridgeVlanInfo::new(
+                BridgeVlanInfoFlags::RangeBegin,
+                100,
+            )),
+            AfSpecBridge::VlanInfo(BridgeVlanInfo::new(
+                BridgeVlanInfoFlags::RangeEnd,
+                200,
+            )),
         ],
     )]);
     let config = bridge.bridge.expect("Bridge config missing");

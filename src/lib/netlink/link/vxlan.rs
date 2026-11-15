@@ -93,7 +93,7 @@ pub(crate) fn parse_vxlan(data: &InfoData) -> Option<VxlanConfig> {
             InfoVxlan::Gbp => config.gbp = Some(true),
             InfoVxlan::Gpe => config.gpe = Some(true),
             InfoVxlan::TtlInherit(ttl_inherit) => {
-                config.ttl_inherit = Some(*ttl_inherit != 0)
+                config.ttl_inherit = Some(*ttl_inherit)
             }
             InfoVxlan::CollectMetadata(collect) => {
                 config.collect_metadata = Some(*collect)
