@@ -2547,7 +2547,7 @@ fn test_saved_mac_identifier_ifaces_kept_when_not_desired() {
         for_save.iter().map(|i| i.name().to_string()).collect();
     for expected in ["vpn0", "nic1", "nic2", "nic3", "TEST-WIFI"] {
         assert!(
-            names.contains(&expected.to_string()),
+            names.iter().any(|name| name == expected),
             "for_save {names:?} is missing {expected}"
         );
     }
