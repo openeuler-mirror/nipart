@@ -22,6 +22,34 @@ use super::{
 pub(crate) static DAEMON_IS_ONLINE: SetOnce<()> = SetOnce::const_new();
 const DAEMON_PID_FILE: &str = "/var/run/nipart/nipart.pid";
 
+trait NipartResumeNotifier {
+    async fn notify_dns_cache_network_change(
+        &mut self,
+    ) -> Result<(), NipartError>;
+    async fn notify_system_resume(&mut self) -> Result<(), NipartError>;
+}
+
+impl NipartResumeNotifier for NipartCommander {
+    async fn notify_dns_cache_network_change(
+        &mut self,
+    ) -> Result<(), NipartError> {
+        NipartCommander::notify_dns_cache_network_change(self).await
+    }
+
+    async fn notify_system_resume(&mut self) -> Result<(), NipartError> {
+        NipartCommander::notify_system_resume(self).await
+    }
+}
+
+async fn notify_resume_components(notifier: &mut impl NipartResumeNotifier) {
+    if let Err(e) = notifier.notify_dns_cache_network_change().await {
+        log::warn!("Failed to notify the DNS cache about system resume: {e}");
+    }
+    if let Err(e) = notifier.notify_system_resume().await {
+        log::warn!("Failed to notify plugins about system resume: {e}");
+    }
+}
+
 #[derive(Debug, Clone)]
 pub(crate) enum NipartManagerCmd {
     LinkEvent(Box<InterfaceLinkEvent>),
@@ -254,16 +282,18 @@ impl NipartDaemon {
         }
     }
 
-    /// Notify the plugins that the host resumed from suspend.
+    /// Notify resume-sensitive components that the host resumed.
+    ///
+    /// The DNS cache also treats resume as a network path change: the host
+    /// may have moved to a different network while suspended, and stale
+    /// upstream failure state must not delay recovering the cache.
     ///
     /// The wifi plugin forwards this to shuli, which re-checks whether
     /// the kernel association survived and cancels any retry backoff.
-    /// A failure is logged: a plugin that cannot handle the resume
-    /// notification must not take the daemon down.
+    /// A failure is logged independently for each component so one failure
+    /// does not prevent the other resume action.
     async fn handle_system_resume(&mut self) {
-        if let Err(e) = self.commander.notify_system_resume().await {
-            log::warn!("Failed to notify plugins about system resume: {e}");
-        }
+        notify_resume_components(&mut self.commander).await;
     }
 
     async fn handle_api_connection(
@@ -346,3 +376,7 @@ impl NipartDaemon {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "unit_tests/daemon.rs"]
+mod unit_tests;
