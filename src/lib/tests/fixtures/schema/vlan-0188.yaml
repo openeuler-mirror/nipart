@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0188
+interfaces:
+  - name: vlan188
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 188
