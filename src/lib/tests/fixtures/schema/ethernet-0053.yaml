@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0053
+interfaces:
+  - name: eth53
+    type: ethernet
+    state: up
+    mtu: 1000
+    mac-address: 02:00:00:00:35:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.53
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:35::1
+          prefix-length: 64
