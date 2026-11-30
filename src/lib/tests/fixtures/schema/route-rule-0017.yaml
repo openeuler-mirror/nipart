@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0017
+route-rules:
+  config:
+    - ip-from: 198.18.2.17/32
+      priority: 217
+      route-table: 2017
