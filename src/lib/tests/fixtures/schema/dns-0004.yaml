@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0004
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.4
+    search:
+      - fixture-0004.example.org
+    options:
+      - ndots:4
