@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0195
+interfaces:
+  - name: vlan195
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 195
