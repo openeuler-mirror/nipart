@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0013
+route-rules:
+  config:
+    - ip-from: 198.18.2.13/32
+      priority: 213
+      route-table: 2013
