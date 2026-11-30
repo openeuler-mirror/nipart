@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0097
+interfaces:
+  - name: vlan97
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 97
