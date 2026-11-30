@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0103
+interfaces:
+  - name: eth103
+    type: ethernet
+    state: up
+    mtu: 1400
+    mac-address: 02:00:00:00:67:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.103
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:67::1
+          prefix-length: 64
