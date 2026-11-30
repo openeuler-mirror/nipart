@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0095
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.95
+    search:
+      - fixture-0095.example.org
+    options:
+      - ndots:15
