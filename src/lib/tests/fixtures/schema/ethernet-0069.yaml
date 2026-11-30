@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0069
+interfaces:
+  - name: eth69
+    type: ethernet
+    state: up
+    mtu: 1128
+    mac-address: 02:00:00:00:45:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.69
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:45::1
+          prefix-length: 64
