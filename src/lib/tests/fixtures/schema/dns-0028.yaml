@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0028
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.28
+    search:
+      - fixture-0028.example.org
+    options:
+      - ndots:12
