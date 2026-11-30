@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0047
+interfaces:
+  - name: vlan47
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 47
