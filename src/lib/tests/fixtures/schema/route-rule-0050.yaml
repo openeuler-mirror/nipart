@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0050
+route-rules:
+  config:
+    - ip-from: 198.18.2.50/32
+      priority: 250
+      route-table: 2050
