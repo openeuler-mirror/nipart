@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0048
+interfaces:
+  - name: vlan48
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 48
