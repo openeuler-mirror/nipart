@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0017
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.17
+    search:
+      - fixture-0017.example.org
+    options:
+      - ndots:1
