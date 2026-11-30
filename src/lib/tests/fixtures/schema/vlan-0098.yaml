@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0098
+interfaces:
+  - name: vlan98
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 98
