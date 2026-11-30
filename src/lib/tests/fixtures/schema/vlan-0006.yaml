@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0006
+interfaces:
+  - name: vlan6
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 6
