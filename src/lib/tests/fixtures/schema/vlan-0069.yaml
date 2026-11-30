@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0069
+interfaces:
+  - name: vlan69
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 69
