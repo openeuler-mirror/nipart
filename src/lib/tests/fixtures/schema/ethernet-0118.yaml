@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0118
+interfaces:
+  - name: eth118
+    type: ethernet
+    state: up
+    mtu: 1520
+    mac-address: 02:00:00:00:76:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.118
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:76::1
+          prefix-length: 64
