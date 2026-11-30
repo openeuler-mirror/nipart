@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0145
+interfaces:
+  - name: vlan145
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 145
