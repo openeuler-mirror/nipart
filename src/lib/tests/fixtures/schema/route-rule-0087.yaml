@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0087
+route-rules:
+  config:
+    - ip-from: 198.18.2.87/32
+      priority: 287
+      route-table: 2087
