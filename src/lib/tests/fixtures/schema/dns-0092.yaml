@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0092
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.92
+    search:
+      - fixture-0092.example.org
+    options:
+      - ndots:12
