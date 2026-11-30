@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0130
+interfaces:
+  - name: eth130
+    type: ethernet
+    state: up
+    mtu: 1616
+    mac-address: 02:00:00:00:82:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.130
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:82::1
+          prefix-length: 64
