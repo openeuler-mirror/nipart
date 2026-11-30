@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0120
+route-rules:
+  config:
+    - ip-from: 198.18.2.120/32
+      priority: 320
+      route-table: 2120
