@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0090
+route-rules:
+  config:
+    - ip-from: 198.18.2.90/32
+      priority: 290
+      route-table: 2090
