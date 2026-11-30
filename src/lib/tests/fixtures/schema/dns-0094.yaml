@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0094
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.94
+    search:
+      - fixture-0094.example.org
+    options:
+      - ndots:14
