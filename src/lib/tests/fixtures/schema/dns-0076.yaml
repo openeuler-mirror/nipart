@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0076
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.76
+    search:
+      - fixture-0076.example.org
+    options:
+      - ndots:12
