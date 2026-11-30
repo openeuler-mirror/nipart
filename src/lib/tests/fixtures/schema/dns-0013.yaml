@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0013
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.13
+    search:
+      - fixture-0013.example.org
+    options:
+      - ndots:13
