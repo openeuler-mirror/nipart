@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0087
+interfaces:
+  - name: eth87
+    type: ethernet
+    state: up
+    mtu: 1272
+    mac-address: 02:00:00:00:57:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.87
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:57::1
+          prefix-length: 64
