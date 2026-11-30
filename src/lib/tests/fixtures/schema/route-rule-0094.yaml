@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0094
+route-rules:
+  config:
+    - ip-from: 198.18.2.94/32
+      priority: 294
+      route-table: 2094
