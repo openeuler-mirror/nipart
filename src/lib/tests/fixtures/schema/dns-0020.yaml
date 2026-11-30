@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0020
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.20
+    search:
+      - fixture-0020.example.org
+    options:
+      - ndots:4
