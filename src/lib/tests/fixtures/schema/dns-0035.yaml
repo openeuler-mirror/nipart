@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0035
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.35
+    search:
+      - fixture-0035.example.org
+    options:
+      - ndots:3
