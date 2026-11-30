@@ -1,0 +1,6 @@
+---
+version: 1
+description: Wait online fixture 0083
+wait-online:
+  timeout-sec: 83
+  conditions: [gateway4, gateway6]
