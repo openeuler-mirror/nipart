@@ -1,0 +1,17 @@
+---
+version: 1
+description: WireGuard fixture 0056
+interfaces:
+  - name: wg56
+    type: wireguard
+    state: up
+    wireguard:
+      listen-port: 20056
+      private-key: aGFuZCBvdmVyIHRoZSBrZXk=
+      peers:
+        - public-key: cGVlciBwdWJsaWMga2V5
+          endpoint: 192.0.2.1:20056
+          persistent-keepalive: 25
+          allowed-ips:
+            - ip: 100.64.0.56
+              prefix-length: 32
