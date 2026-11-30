@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0006
+route-rules:
+  config:
+    - ip-from: 198.18.2.6/32
+      priority: 206
+      route-table: 2006
