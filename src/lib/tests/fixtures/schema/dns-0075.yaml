@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0075
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.75
+    search:
+      - fixture-0075.example.org
+    options:
+      - ndots:11
