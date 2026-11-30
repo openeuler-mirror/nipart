@@ -1,0 +1,10 @@
+---
+version: 1
+description: Route fixture 0118
+routes:
+  config:
+    - destination: 198.18.1.118/32
+      next-hop-interface: eth1
+      next-hop-address: 192.0.2.1
+      metric: 218
+      table-id: 1118
