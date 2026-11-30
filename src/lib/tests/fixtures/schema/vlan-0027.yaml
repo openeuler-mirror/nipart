@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0027
+interfaces:
+  - name: vlan27
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 27
