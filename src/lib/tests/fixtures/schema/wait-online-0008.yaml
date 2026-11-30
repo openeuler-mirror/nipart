@@ -1,0 +1,6 @@
+---
+version: 1
+description: Wait online fixture 0008
+wait-online:
+  timeout-sec: 8
+  conditions: [gateway]
