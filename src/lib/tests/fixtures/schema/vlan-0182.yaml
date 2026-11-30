@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0182
+interfaces:
+  - name: vlan182
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 182
