@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0181
+interfaces:
+  - name: eth181
+    type: ethernet
+    state: up
+    mtu: 2024
+    mac-address: 02:00:00:00:b5:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.181
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:b5::1
+          prefix-length: 64
