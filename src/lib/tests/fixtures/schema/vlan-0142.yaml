@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0142
+interfaces:
+  - name: vlan142
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 142
