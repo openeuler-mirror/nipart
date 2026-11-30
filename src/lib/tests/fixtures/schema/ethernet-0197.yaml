@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0197
+interfaces:
+  - name: eth197
+    type: ethernet
+    state: up
+    mtu: 2152
+    mac-address: 02:00:00:00:c5:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.197
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:c5::1
+          prefix-length: 64
