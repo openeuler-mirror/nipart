@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0084
+interfaces:
+  - name: vlan84
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 84
