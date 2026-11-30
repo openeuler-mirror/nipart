@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0028
+interfaces:
+  - name: eth28
+    type: ethernet
+    state: up
+    mtu: 800
+    mac-address: 02:00:00:00:1c:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.28
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:1c::1
+          prefix-length: 64
