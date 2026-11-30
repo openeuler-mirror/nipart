@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0033
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.33
+    search:
+      - fixture-0033.example.org
+    options:
+      - ndots:1
