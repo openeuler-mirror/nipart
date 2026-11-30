@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0075
+interfaces:
+  - name: vlan75
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 75
