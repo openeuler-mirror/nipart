@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0002
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.2
+    search:
+      - fixture-0002.example.org
+    options:
+      - ndots:2
