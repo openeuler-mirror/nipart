@@ -1,0 +1,10 @@
+---
+version: 1
+description: Route fixture 0107
+routes:
+  config:
+    - destination: 198.18.1.107/32
+      next-hop-interface: eth1
+      next-hop-address: 192.0.2.1
+      metric: 207
+      table-id: 1107
