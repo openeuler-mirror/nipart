@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0128
+interfaces:
+  - name: vlan128
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 128
