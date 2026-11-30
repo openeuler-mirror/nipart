@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0167
+interfaces:
+  - name: eth167
+    type: ethernet
+    state: up
+    mtu: 1912
+    mac-address: 02:00:00:00:a7:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.167
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:a7::1
+          prefix-length: 64
