@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0143
+interfaces:
+  - name: vlan143
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 143
