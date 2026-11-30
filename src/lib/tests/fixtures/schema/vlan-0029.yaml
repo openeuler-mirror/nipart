@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0029
+interfaces:
+  - name: vlan29
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 29
