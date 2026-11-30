@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0120
+interfaces:
+  - name: vlan120
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 120
