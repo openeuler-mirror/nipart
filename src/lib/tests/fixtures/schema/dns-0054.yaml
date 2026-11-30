@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0054
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.54
+    search:
+      - fixture-0054.example.org
+    options:
+      - ndots:6
