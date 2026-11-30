@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0011
+route-rules:
+  config:
+    - ip-from: 198.18.2.11/32
+      priority: 211
+      route-table: 2011
