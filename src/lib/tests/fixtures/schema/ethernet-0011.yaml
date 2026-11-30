@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0011
+interfaces:
+  - name: eth11
+    type: ethernet
+    state: up
+    mtu: 664
+    mac-address: 02:00:00:00:0b:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.11
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:b::1
+          prefix-length: 64
