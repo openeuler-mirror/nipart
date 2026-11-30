@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0019
+interfaces:
+  - name: vlan19
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 19
