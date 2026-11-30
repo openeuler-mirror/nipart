@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0021
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.21
+    search:
+      - fixture-0021.example.org
+    options:
+      - ndots:5
