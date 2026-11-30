@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0033
+route-rules:
+  config:
+    - ip-from: 198.18.2.33/32
+      priority: 233
+      route-table: 2033
