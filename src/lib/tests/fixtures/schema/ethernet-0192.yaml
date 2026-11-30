@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0192
+interfaces:
+  - name: eth192
+    type: ethernet
+    state: up
+    mtu: 2112
+    mac-address: 02:00:00:00:c0:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.192
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:c0::1
+          prefix-length: 64
