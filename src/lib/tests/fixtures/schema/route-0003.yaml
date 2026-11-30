@@ -1,0 +1,10 @@
+---
+version: 1
+description: Route fixture 0003
+routes:
+  config:
+    - destination: 198.18.1.3/32
+      next-hop-interface: eth1
+      next-hop-address: 192.0.2.1
+      metric: 103
+      table-id: 1003
