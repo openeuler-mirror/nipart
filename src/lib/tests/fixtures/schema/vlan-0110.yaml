@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0110
+interfaces:
+  - name: vlan110
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 110
