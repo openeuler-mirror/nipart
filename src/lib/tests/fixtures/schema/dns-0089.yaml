@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0089
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.89
+    search:
+      - fixture-0089.example.org
+    options:
+      - ndots:9
