@@ -159,3 +159,35 @@ fn test_list_show() {
     assert!(output.contains("link ethernet"));
     assert!(output.contains("mac 00:11:22:33:44:55"));
 }
+
+#[test]
+fn test_list_show_ipvlan_link_info() {
+    let iface: Interface = rmsd_yaml::from_str(
+        r#"---
+name: ipvlan0
+type: ipvlan
+state: up
+ipvlan:
+  base-iface: eth1
+  mode: l2
+  private: true
+"#,
+    )
+    .unwrap();
+
+    let mut net_state = NetworkState::new();
+    net_state.ifaces.push(iface);
+    let briefs = CliIfaceBrief::from_net_state(&net_state, None);
+    assert_eq!(briefs.len(), 1);
+    assert_eq!(briefs[0].iface_type, "ipvlan");
+    assert_eq!(
+        briefs[0].link_info,
+        "parent eth1 mode l2 private".to_string()
+    );
+
+    let output = CliIfaceBrief::list_show(&briefs);
+    assert!(
+        output.contains("link ipvlan parent eth1 mode l2 private"),
+        "Unexpected output: {output}"
+    );
+}
