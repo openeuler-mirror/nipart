@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0041
+route-rules:
+  config:
+    - ip-from: 198.18.2.41/32
+      priority: 241
+      route-table: 2041
