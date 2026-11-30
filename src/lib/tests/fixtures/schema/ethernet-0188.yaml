@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0188
+interfaces:
+  - name: eth188
+    type: ethernet
+    state: up
+    mtu: 2080
+    mac-address: 02:00:00:00:bc:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.188
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:bc::1
+          prefix-length: 64
