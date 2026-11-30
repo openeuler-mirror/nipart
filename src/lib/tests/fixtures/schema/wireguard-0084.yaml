@@ -1,0 +1,17 @@
+---
+version: 1
+description: WireGuard fixture 0084
+interfaces:
+  - name: wg84
+    type: wireguard
+    state: up
+    wireguard:
+      listen-port: 20084
+      private-key: aGFuZCBvdmVyIHRoZSBrZXk=
+      peers:
+        - public-key: cGVlciBwdWJsaWMga2V5
+          endpoint: 192.0.2.1:20084
+          persistent-keepalive: 25
+          allowed-ips:
+            - ip: 100.64.0.84
+              prefix-length: 32
