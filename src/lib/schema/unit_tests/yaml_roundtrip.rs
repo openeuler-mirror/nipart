@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-use crate::{NetworkState, NipartInterface, NipartWaitOnlineCondition};
+use crate::{
+    Interface, IpVlanMode, NetworkState, NipartInterface,
+    NipartWaitOnlineCondition,
+};
 
 fn round_trip(yaml_str: &str) -> (NetworkState, NetworkState) {
     let state = NetworkState::new_from_yaml(yaml_str).unwrap();
@@ -116,6 +119,33 @@ fn test_yaml_round_trip_vlan_and_vxlan() {
         "#,
     );
     assert_eq!(state, reparsed);
+}
+
+#[test]
+fn test_yaml_round_trip_ipvlan() {
+    let (state, reparsed) = round_trip(
+        r#"---
+        interfaces:
+          - name: ipvlan0
+            type: ipvlan
+            ipvlan:
+              base-iface: eth1
+              mode: l3s
+              private: "true"
+              vepa: false
+        "#,
+    );
+    assert_eq!(state, reparsed);
+
+    let ipvlan_iface = state.ifaces.kernel_ifaces.get("ipvlan0").unwrap();
+    let Interface::IpVlan(ipvlan) = ipvlan_iface else {
+        panic!("expected ipvlan interface");
+    };
+    let config = ipvlan.ipvlan.as_ref().unwrap();
+    assert_eq!(config.base_iface.as_deref(), Some("eth1"));
+    assert_eq!(config.mode, Some(IpVlanMode::L3S));
+    assert_eq!(config.private, Some(true));
+    assert_eq!(config.vepa, Some(false));
 }
 
 #[test]
