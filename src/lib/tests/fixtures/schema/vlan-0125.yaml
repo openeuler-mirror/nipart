@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0125
+interfaces:
+  - name: vlan125
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 125
