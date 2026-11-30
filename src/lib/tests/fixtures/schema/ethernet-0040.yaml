@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0040
+interfaces:
+  - name: eth40
+    type: ethernet
+    state: up
+    mtu: 896
+    mac-address: 02:00:00:00:28:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.40
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:28::1
+          prefix-length: 64
