@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0176
+interfaces:
+  - name: eth176
+    type: ethernet
+    state: up
+    mtu: 1984
+    mac-address: 02:00:00:00:b0:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.176
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:b0::1
+          prefix-length: 64
