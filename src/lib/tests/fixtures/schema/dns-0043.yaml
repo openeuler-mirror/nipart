@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0043
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.43
+    search:
+      - fixture-0043.example.org
+    options:
+      - ndots:11
