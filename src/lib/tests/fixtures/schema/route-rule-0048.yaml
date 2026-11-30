@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0048
+route-rules:
+  config:
+    - ip-from: 198.18.2.48/32
+      priority: 248
+      route-table: 2048
