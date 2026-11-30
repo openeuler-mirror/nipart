@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0064
+interfaces:
+  - name: vlan64
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 64
