@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0061
+route-rules:
+  config:
+    - ip-from: 198.18.2.61/32
+      priority: 261
+      route-table: 2061
