@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0005
+route-rules:
+  config:
+    - ip-from: 198.18.2.5/32
+      priority: 205
+      route-table: 2005
