@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0045
+route-rules:
+  config:
+    - ip-from: 198.18.2.45/32
+      priority: 245
+      route-table: 2045
