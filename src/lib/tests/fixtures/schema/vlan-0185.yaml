@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0185
+interfaces:
+  - name: vlan185
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 185
