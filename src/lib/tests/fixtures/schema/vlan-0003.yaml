@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0003
+interfaces:
+  - name: vlan3
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 3
