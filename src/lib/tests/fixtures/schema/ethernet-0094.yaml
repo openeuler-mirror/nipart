@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0094
+interfaces:
+  - name: eth94
+    type: ethernet
+    state: up
+    mtu: 1328
+    mac-address: 02:00:00:00:5e:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.94
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:5e::1
+          prefix-length: 64
