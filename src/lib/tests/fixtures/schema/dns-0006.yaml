@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0006
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.6
+    search:
+      - fixture-0006.example.org
+    options:
+      - ndots:6
