@@ -1,0 +1,6 @@
+---
+version: 1
+description: Wait online fixture 0032
+wait-online:
+  timeout-sec: 32
+  conditions: [gateway]
