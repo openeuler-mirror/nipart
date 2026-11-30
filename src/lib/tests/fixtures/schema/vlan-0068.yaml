@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0068
+interfaces:
+  - name: vlan68
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 68
