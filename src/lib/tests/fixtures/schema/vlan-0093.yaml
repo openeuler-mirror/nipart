@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0093
+interfaces:
+  - name: vlan93
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 93
