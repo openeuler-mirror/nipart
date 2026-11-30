@@ -1,0 +1,17 @@
+---
+version: 1
+description: WireGuard fixture 0085
+interfaces:
+  - name: wg85
+    type: wireguard
+    state: up
+    wireguard:
+      listen-port: 20085
+      private-key: aGFuZCBvdmVyIHRoZSBrZXk=
+      peers:
+        - public-key: cGVlciBwdWJsaWMga2V5
+          endpoint: 192.0.2.1:20085
+          persistent-keepalive: 25
+          allowed-ips:
+            - ip: 100.64.0.85
+              prefix-length: 32
