@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0170
+interfaces:
+  - name: eth170
+    type: ethernet
+    state: up
+    mtu: 1936
+    mac-address: 02:00:00:00:aa:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.170
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:aa::1
+          prefix-length: 64
