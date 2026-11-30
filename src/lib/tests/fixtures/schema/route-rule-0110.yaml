@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0110
+route-rules:
+  config:
+    - ip-from: 198.18.2.110/32
+      priority: 310
+      route-table: 2110
