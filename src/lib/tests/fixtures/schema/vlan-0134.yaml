@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0134
+interfaces:
+  - name: vlan134
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 134
