@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0045
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.45
+    search:
+      - fixture-0045.example.org
+    options:
+      - ndots:13
