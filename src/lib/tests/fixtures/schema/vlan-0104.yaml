@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0104
+interfaces:
+  - name: vlan104
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 104
