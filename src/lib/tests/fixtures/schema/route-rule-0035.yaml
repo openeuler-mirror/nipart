@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0035
+route-rules:
+  config:
+    - ip-from: 198.18.2.35/32
+      priority: 235
+      route-table: 2035
