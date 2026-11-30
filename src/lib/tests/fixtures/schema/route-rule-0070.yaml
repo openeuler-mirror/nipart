@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0070
+route-rules:
+  config:
+    - ip-from: 198.18.2.70/32
+      priority: 270
+      route-table: 2070
