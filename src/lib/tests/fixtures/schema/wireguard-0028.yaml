@@ -1,0 +1,17 @@
+---
+version: 1
+description: WireGuard fixture 0028
+interfaces:
+  - name: wg28
+    type: wireguard
+    state: up
+    wireguard:
+      listen-port: 20028
+      private-key: aGFuZCBvdmVyIHRoZSBrZXk=
+      peers:
+        - public-key: cGVlciBwdWJsaWMga2V5
+          endpoint: 192.0.2.1:20028
+          persistent-keepalive: 25
+          allowed-ips:
+            - ip: 100.64.0.28
+              prefix-length: 32
