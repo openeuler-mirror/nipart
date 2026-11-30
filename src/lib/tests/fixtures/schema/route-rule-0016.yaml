@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0016
+route-rules:
+  config:
+    - ip-from: 198.18.2.16/32
+      priority: 216
+      route-table: 2016
