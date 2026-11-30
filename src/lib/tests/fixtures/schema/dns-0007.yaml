@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0007
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.7
+    search:
+      - fixture-0007.example.org
+    options:
+      - ndots:7
