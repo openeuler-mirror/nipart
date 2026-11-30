@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0044
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.44
+    search:
+      - fixture-0044.example.org
+    options:
+      - ndots:12
