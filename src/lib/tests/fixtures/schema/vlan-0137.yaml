@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0137
+interfaces:
+  - name: vlan137
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 137
