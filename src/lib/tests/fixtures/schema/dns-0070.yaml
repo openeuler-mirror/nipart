@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0070
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.70
+    search:
+      - fixture-0070.example.org
+    options:
+      - ndots:6
