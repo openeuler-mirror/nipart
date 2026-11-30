@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0007
+interfaces:
+  - name: eth7
+    type: ethernet
+    state: up
+    mtu: 632
+    mac-address: 02:00:00:00:07:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.7
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:7::1
+          prefix-length: 64
