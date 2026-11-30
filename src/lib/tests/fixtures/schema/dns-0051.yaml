@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0051
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.51
+    search:
+      - fixture-0051.example.org
+    options:
+      - ndots:3
