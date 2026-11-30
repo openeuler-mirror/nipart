@@ -1,0 +1,17 @@
+---
+version: 1
+description: WireGuard fixture 0077
+interfaces:
+  - name: wg77
+    type: wireguard
+    state: up
+    wireguard:
+      listen-port: 20077
+      private-key: aGFuZCBvdmVyIHRoZSBrZXk=
+      peers:
+        - public-key: cGVlciBwdWJsaWMga2V5
+          endpoint: 192.0.2.1:20077
+          persistent-keepalive: 25
+          allowed-ips:
+            - ip: 100.64.0.77
+              prefix-length: 32
