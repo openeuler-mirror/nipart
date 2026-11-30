@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0058
+interfaces:
+  - name: eth58
+    type: ethernet
+    state: up
+    mtu: 1040
+    mac-address: 02:00:00:00:3a:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.58
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:3a::1
+          prefix-length: 64
