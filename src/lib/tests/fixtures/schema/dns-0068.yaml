@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0068
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.68
+    search:
+      - fixture-0068.example.org
+    options:
+      - ndots:4
