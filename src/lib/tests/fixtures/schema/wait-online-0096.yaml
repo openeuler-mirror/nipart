@@ -1,0 +1,6 @@
+---
+version: 1
+description: Wait online fixture 0096
+wait-online:
+  timeout-sec: 96
+  conditions: [gateway]
