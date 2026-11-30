@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0030
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.30
+    search:
+      - fixture-0030.example.org
+    options:
+      - ndots:14
