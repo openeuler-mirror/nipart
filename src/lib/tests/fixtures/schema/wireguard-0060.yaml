@@ -1,0 +1,17 @@
+---
+version: 1
+description: WireGuard fixture 0060
+interfaces:
+  - name: wg60
+    type: wireguard
+    state: up
+    wireguard:
+      listen-port: 20060
+      private-key: aGFuZCBvdmVyIHRoZSBrZXk=
+      peers:
+        - public-key: cGVlciBwdWJsaWMga2V5
+          endpoint: 192.0.2.1:20060
+          persistent-keepalive: 25
+          allowed-ips:
+            - ip: 100.64.0.60
+              prefix-length: 32
