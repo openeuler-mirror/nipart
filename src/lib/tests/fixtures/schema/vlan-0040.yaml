@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0040
+interfaces:
+  - name: vlan40
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 40
