@@ -1,0 +1,22 @@
+---
+version: 1
+description: Ethernet fixture 0133
+interfaces:
+  - name: eth133
+    type: ethernet
+    state: up
+    mtu: 1640
+    mac-address: 02:00:00:00:85:01
+    ipv4:
+      enabled: true
+      dhcp: false
+      address:
+        - ip: 198.18.0.133
+          prefix-length: 32
+    ipv6:
+      enabled: true
+      dhcp: false
+      autoconf: false
+      address:
+        - ip: 2001:db8:1:85::1
+          prefix-length: 64
