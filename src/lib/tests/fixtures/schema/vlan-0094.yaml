@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0094
+interfaces:
+  - name: vlan94
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 94
