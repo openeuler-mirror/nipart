@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0026
+route-rules:
+  config:
+    - ip-from: 198.18.2.26/32
+      priority: 226
+      route-table: 2026
