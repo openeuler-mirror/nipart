@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0061
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.61
+    search:
+      - fixture-0061.example.org
+    options:
+      - ndots:13
