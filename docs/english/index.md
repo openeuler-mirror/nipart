@@ -57,21 +57,22 @@ interfaces:
 
 ## Features
 
-* [Base Interface Management](features/base.md)
-* [IP Address](features/ip.md)
-* [No Daemon Mode](features/no_daemon_mode.md)
-* [WIFI](features/wifi.md)
-* [Route](features/route.md)
-* [Conditional Network Up/Down](features/auto_connect.md)
-* [Wait Online](features/wait-online.md)
-* [Vlan](features/vlan.md)
-* [VxLAN](features/vxlan.md)
-* [MACsec](features/macsec.md)
-* [Bond](features/bond.md)
-* [Linux Bridge](features/bridge.md)
-* [OpenvSwitch Bridge](features/ovs.md)
-* [Wireguard](features/wireguard.md)
-* [DNS](features/dns.md)
+- [Base Interface Management](features/base.md)
+- [IP Address](features/ip.md)
+- [No Daemon Mode](features/no_daemon_mode.md)
+- [WIFI](features/wifi.md)
+- [Route](features/route.md)
+- [Conditional Network Up/Down](features/auto_connect.md)
+- [Wait Online](features/wait-online.md)
+- [Vlan](features/vlan.md)
+- [IPVLAN](features/ipvlan.md)
+- [VxLAN](features/vxlan.md)
+- [MACsec](features/macsec.md)
+- [Bond](features/bond.md)
+- [Linux Bridge](features/bridge.md)
+- [OpenvSwitch Bridge](features/ovs.md)
+- [Wireguard](features/wireguard.md)
+- [DNS](features/dns.md)
 
 ## Installation
 
