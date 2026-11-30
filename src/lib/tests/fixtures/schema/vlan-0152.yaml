@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0152
+interfaces:
+  - name: vlan152
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 152
