@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0153
+interfaces:
+  - name: vlan153
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 153
