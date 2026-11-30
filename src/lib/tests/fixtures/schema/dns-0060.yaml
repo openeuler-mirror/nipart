@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0060
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.60
+    search:
+      - fixture-0060.example.org
+    options:
+      - ndots:12
