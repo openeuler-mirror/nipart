@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0101
+route-rules:
+  config:
+    - ip-from: 198.18.2.101/32
+      priority: 301
+      route-table: 2101
