@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0016
+interfaces:
+  - name: vlan16
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 16
