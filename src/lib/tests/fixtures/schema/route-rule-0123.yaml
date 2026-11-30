@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0123
+route-rules:
+  config:
+    - ip-from: 198.18.2.123/32
+      priority: 323
+      route-table: 2123
