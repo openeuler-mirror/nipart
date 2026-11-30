@@ -1,0 +1,8 @@
+---
+version: 1
+description: Route rule fixture 0119
+route-rules:
+  config:
+    - ip-from: 198.18.2.119/32
+      priority: 319
+      route-table: 2119
