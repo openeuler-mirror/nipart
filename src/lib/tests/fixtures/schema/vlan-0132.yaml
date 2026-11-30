@@ -1,0 +1,10 @@
+---
+version: 1
+description: VLAN fixture 0132
+interfaces:
+  - name: vlan132
+    type: vlan
+    state: up
+    vlan:
+      base-iface: eth1
+      id: 132
