@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0003
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.3
+    search:
+      - fixture-0003.example.org
+    options:
+      - ndots:3
