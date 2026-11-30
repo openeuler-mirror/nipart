@@ -1,0 +1,11 @@
+---
+version: 1
+description: DNS fixture 0080
+dns-resolver:
+  config:
+    server:
+      - 198.51.100.80
+    search:
+      - fixture-0080.example.org
+    options:
+      - ndots:0
